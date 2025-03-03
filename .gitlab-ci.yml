@@ -1,0 +1,61 @@
+# .gitlab-ci.yml
+stages:
+  - build
+  - deploy
+
+lint_and_build_server:
+  stage: build
+  image: node:18
+  before_script:
+    - npm install -g typescript pnpm@latest-10
+  #extends: .node_cache
+  script:
+    - cd server
+    - pnpm i
+    - pnpm run lint
+    - pnpm run build
+
+lint_and_build_front:
+  stage: build
+  image: node:18
+  before_script:
+    - npm install -g typescript pnpm@latest-10
+  #extends: .node_cache
+  script:
+    - cd client
+    - pnpm i
+    - export PROD=true
+    - pnpm run lint
+    - pnpm run build
+  artifacts:
+    paths:
+      - client/dist/
+    expire_in: 1 week
+  cache:
+    policy: pull
+
+deploy_production:
+  stage: deploy
+  image: ubuntu:22.04
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo "$SSH_KNOWN_HOSTS" >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    # deploy client
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/client && rm -rf *"
+    - scp -r client/dist/* gitlab-ci@$SERVER_HOST:$CLIENT_PATH
+    # deploy server
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/server && pnpm run delete:pm2 || true"
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/server && rm -rf *"
+    - rm -rf server/node_modules
+    - scp -r server/* gitlab-ci@$SERVER_HOST:$SERVER_PATH
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/server && pnpm i"
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/server && pnpm run build"
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/server && pnpm run start:pm2"
+  only:
+    - master

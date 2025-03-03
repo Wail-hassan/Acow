@@ -1,0 +1,8 @@
+prio:
+- socket io for connection
+- peerjs + ExpressPeerServer
+
+
+if time:
+- auth + check user can't create multiple rooms
+- room password protected
