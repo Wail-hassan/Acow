@@ -77,8 +77,6 @@ const acowSlice = createSlice({
     setGameStarted: {
       reducer(state, action: PayloadAction<boolean>) {
         if (action.payload) {
-          //todo first: add button start game for host + retrieve gameStarted status at regular intervals
-          //from the server (with fetchPeers ?) + connect to other peers when game started in socket.ts
           state.gameStarted = action.payload
         }
       },
@@ -94,6 +92,7 @@ export const {
   updatePeers,
   setGameCreated,
   setGameJoined,
+  setGameStarted
 } = acowSlice.actions;
 
 export default acowSlice.reducer;

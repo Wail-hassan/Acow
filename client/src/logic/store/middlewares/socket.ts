@@ -11,7 +11,7 @@ import {
 import {store} from "@/logic/store/store.ts";
 import {SERVER_PATH, SERVER_URL} from "@/env.ts";
 import Peer from "peerjs";
-import {ACOWState, updatePeers, setPeerId} from "@/logic/store/acowSlice.ts";
+import {ACOWState, updatePeers, setPeerId, setGameStarted} from "@/logic/store/acowSlice.ts";
 
 const socket = io(
   SERVER_URL,
@@ -80,7 +80,7 @@ const peer = new Peer({
 });
 
 function fetchPeers(roomId: string, peerId: string) {
-  fetch('/acow/room/get-peers', {
+  fetch('/acow/room/get-infos', {
     method: "POST",
     headers: {
       'Content-Type': 'application/json',
@@ -89,20 +89,26 @@ function fetchPeers(roomId: string, peerId: string) {
     body: JSON.stringify({roomId, peerId}),
   }).then(res => res.json())
     .then(json => {
-      if (json.peers) {
-        console.log("vroum", json.peers);
+      if (json.peers && typeof json.gameStarted === "boolean") {
         store.dispatch(updatePeers(json.peers));
+        store.dispatch(setGameStarted(json.gameStarted));
       }
     }).catch(err => console.error(err));
 }
 
 peer.on('open', (id) => {
-  console.log('My peer ID is: ' + id);
+  console.log('peer id:', id);
   store.dispatch(setPeerId(id));
 
-  let interval = setInterval(() => {
+  const interval = setInterval(() => {
     const acowState: ACOWState = store.getState().acow;
     if (acowState.gameStarted) {
+      console.log("game started")
+      for (const p of store.getState().acow.peers) {
+        if (p.peerId) {
+          setupPeerConnection(p.peerId);
+        }
+      }
       clearInterval(interval);
     }
 
@@ -114,11 +120,10 @@ peer.on('open', (id) => {
       fetchPeers(roomId, peerId);
     }
   }, 1000)
+});
 
-  // todo cch: for p of peers -> connect
-  // Example: Connect to another peer
-  /*
-  const conn = peer.connect('other-peer-id'); // Replace 'other-peer-id'
+function setupPeerConnection(peerId: string) {
+  const conn = peer.connect(peerId);
 
   conn.on('open', () => {
     console.log('Connection opened!');
@@ -138,8 +143,7 @@ peer.on('open', (id) => {
       console.log("Incoming data: ", data);
     });
   });
-   */
-});
+}
 
 peer.on('error', (err) => {
   console.error(err);

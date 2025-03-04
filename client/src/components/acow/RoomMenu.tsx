@@ -1,4 +1,4 @@
-import {FormEvent, useState} from 'react';
+import React, {Dispatch, FormEvent, SetStateAction, useState} from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -10,7 +10,12 @@ import {useSelector} from "react-redux";
 
 type TabValue = 'join' | 'create';
 
-const Room: React.FC = () => {
+interface RoomProps {
+  setShowStartGame: Dispatch<SetStateAction<boolean>>
+  setShowRoomMenu: Dispatch<SetStateAction<boolean>>
+}
+
+const RoomMenu: React.FC<RoomProps> = ({setShowRoomMenu, setShowStartGame}) => {
   const [username, setUsername] = useState<string>('');
   const [roomId, setRoomId] = useState<string>('');
   const [activeTab, setActiveTab] = useState<TabValue>('join');
@@ -22,15 +27,15 @@ const Room: React.FC = () => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'Accept': "application/json",
+        'Accept': 'application/json',
       },
       body: JSON.stringify({username, roomId, peerId}),
-    }).then(res => res.json())
-      .then(json => {
-        if (json.roomId) {
-          store.dispatch(setGameJoined({username, roomId: json.roomId}));
-        }
-      }).catch(err => console.error(err));
+    }).then(res => {
+      if (res.ok) {
+        store.dispatch(setGameJoined({username, roomId}));
+        setShowRoomMenu(false);
+      }
+    }).catch(err => console.error(err));
   }
 
   const handleJoinRoom = (e: FormEvent<HTMLFormElement>): void => {
@@ -52,7 +57,6 @@ const Room: React.FC = () => {
     }
 
     sendJoinRoomRequest(u, r);
-    // Here you would add your actual join room logic
   };
 
   const sendCreateRoomRequest = (username: string) => {
@@ -65,9 +69,11 @@ const Room: React.FC = () => {
       body: JSON.stringify({username, peerId}),
     }).then(res => res.json())
       .then(json => {
-        console.log("bob", json);
         if (json.roomId) {
           store.dispatch(setGameCreated({username, roomId: json.roomId}));
+          setShowStartGame(true);
+          setShowRoomMenu(false);
+          console.log(json.roomId);
         }
       }).catch(err => console.error(err));
   }
@@ -87,8 +93,6 @@ const Room: React.FC = () => {
       return;
     }
     sendCreateRoomRequest(u);
-
-    console.log('Created new room with username:', username);
   };
 
   return (
@@ -160,4 +164,4 @@ const Room: React.FC = () => {
   );
 };
 
-export default Room;
+export default RoomMenu;

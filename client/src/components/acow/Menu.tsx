@@ -1,45 +1,50 @@
 import { useSelector } from 'react-redux';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { User } from 'lucide-react';
-import {Player} from "@/logic/store/acowSlice.ts";
-import {RootState} from "@/logic/store/store.ts";
-import Room from "@/components/acow/Room.tsx";
+import {setGameStarted} from "@/logic/store/acowSlice.ts";
+import {RootState, store} from "@/logic/store/store.ts";
+import RoomMenu from "@/components/acow/RoomMenu.tsx";
 import Game from "@/components/acow/Game.tsx";
+import {useState} from "react";
+import RoomPlayersListHorizontal from "@/components/acow/RoomPlayersListHorizontal.tsx";
+import {Button} from "@/components/ui/button.tsx";
 
 const Menu = () => {
   const acow = useSelector((state: RootState) => state.acow);
+  const [showRoomMenu, setShowRoomMenu] = useState<boolean>(true);
+  const [showStartGame, setShowStartGame] = useState<boolean>(false);
+
+  const handleStartGame = () => {
+    if (!acow.roomId || !acow.player.peerId) {
+      // todo cch: display error
+      return;
+    }
+
+    fetch('/acow/game/start', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': "application/json",
+      },
+      body: JSON.stringify({roomId: acow.roomId, peerId: acow.player.peerId}),
+    }).then(res => res.json())
+      .then(json => {
+        if (json.roomId) {
+          store.dispatch(setGameStarted(true));
+          setShowRoomMenu(false);
+        }
+      }).catch(err => console.error(err));
+  }
 
   return (
     <div className="w-full h-full">
+      {acow.roomId && acow.gameStarted ? <Game/> :
         (
-          <><Game />
-          {acow.peers && (
-            <Card className="mb-4 w-full max-w-md mx-auto">
-              <CardHeader>
-                <CardTitle className="text-center">Players in Room</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ScrollArea className="h-48">
-                  <ul className="space-y-2">
-                    {acow.peers.map((peer: Player, index: number) => (
-                      <li key={index} className="flex items-center p-2 rounded-md bg-slate-100 dark:bg-slate-800">
-                        <User className="mr-2 h-5 w-5 text-slate-500" />
-                        <span className="font-medium">{peer.username}</span>
-                      </li>
-                    ))}
-                    <li className="flex items-center p-2 rounded-md bg-slate-100 dark:bg-slate-800">
-                      <User className="mr-2 h-5 w-5 text-slate-500" />
-                      <span className="font-medium">{acow.player.username}</span>
-                    </li>
-                  </ul>
-                </ScrollArea>
-              </CardContent>
-            </Card>
-          )}
-          <Room />
-        </>
-      )
+          <>
+            {acow.peers && <RoomPlayersListHorizontal/>}
+            {showRoomMenu && <RoomMenu setShowStartGame={setShowStartGame} setShowRoomMenu={setShowRoomMenu}/>}
+            {showStartGame && <Button onClick={handleStartGame}>Start Game</Button>}
+          </>
+        )
+      }
     </div>
   );
 };

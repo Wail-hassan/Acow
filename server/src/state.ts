@@ -1,6 +1,7 @@
 interface Room {
   host: Player;
   players: Player[];
+  // if -1 -> game hasn't started yet
   turn: number;
 }
 
@@ -15,10 +16,10 @@ interface PlayerWithHost extends Player {
 }
 
 // room id -> Room
-let rooms = new Map<string, Room>();
+const rooms = new Map<string, Room>();
 
 function getPlayersFromPeerId(peerId: string, room: Room): PlayerWithHost[] {
-  let peers: PlayerWithHost[] = [];
+  const peers: PlayerWithHost[] = [];
   if (peerId !== room.host.peerId) {
     peers.push({
       username: room.host.username,

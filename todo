@@ -1,6 +1,7 @@
 prio:
 - socket io for connection
 - peerjs + ExpressPeerServer
+- add loading icon while connecting to server and getting peerId
 
 
 if time:

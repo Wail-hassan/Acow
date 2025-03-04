@@ -1,7 +1,6 @@
 import {configureStore} from '@reduxjs/toolkit'
 import eventsReducer from "./eventsSlice.ts";
 import acowReducer from "./acowSlice.ts";
-import {loggerMiddleware} from "@/logic/store/middlewares/logger.ts";
 import {propagateSocketMiddleware} from "@/logic/store/middlewares/socket.ts";
 
 export const store = configureStore({
@@ -10,7 +9,7 @@ export const store = configureStore({
     acow: acowReducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat([propagateSocketMiddleware, loggerMiddleware])
+    getDefaultMiddleware().concat([propagateSocketMiddleware])
 })
 
 export type RootState = ReturnType<typeof store.getState>

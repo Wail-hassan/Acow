@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button.tsx';
-import { Input } from '@/components/ui/input.tsx';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card.tsx';
 import { Slider } from '@/components/ui/slider.tsx';
 
@@ -17,10 +16,6 @@ interface StrokePoint {
 
 type DrawHistory = StrokePoint[];
 
-interface SavedDrawings {
-  [key: string]: DrawHistory;
-}
-
 const Game = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
@@ -28,9 +23,6 @@ const Game = () => {
   const [currentStep, setCurrentStep] = useState<number>(-1);
   const [brushColor, setBrushColor] = useState<string>('#000000');
   const [brushSize, setBrushSize] = useState<number[]>([5]);
-  const [savedDrawings, setSavedDrawings] = useState<SavedDrawings>({});
-  const [drawingName, setDrawingName] = useState<string>('');
-  const [loadedDrawingName, setLoadedDrawingName] = useState<string>('');
 
   // Initialize canvas
   useEffect(() => {
@@ -197,33 +189,6 @@ const Game = () => {
     setCurrentStep(-1);
   };
 
-  // Save current drawing state
-  const handleSave = (): void => {
-    if (drawingName.trim() === '') return;
-
-    const newSavedDrawings: SavedDrawings = {
-      ...savedDrawings,
-      [drawingName]: [...drawHistory]
-    };
-
-    setSavedDrawings(newSavedDrawings);
-    setDrawingName('');
-
-    // Log the serialized data to demonstrate how it can be persisted
-    console.log('Serialized drawing:', JSON.stringify(newSavedDrawings[drawingName]));
-  };
-
-  // Load a saved drawing
-  const handleLoad = (): void => {
-    if (loadedDrawingName && savedDrawings[loadedDrawingName]) {
-      setDrawHistory(savedDrawings[loadedDrawingName]);
-      setCurrentStep(savedDrawings[loadedDrawingName].length - 1);
-      setTimeout(() => {
-        redrawCanvas(savedDrawings[loadedDrawingName].length - 1);
-      }, 0);
-    }
-  };
-
   return (
     <div className="flex flex-col space-y-4 w-full max-w-4xl">
       <Card>
@@ -272,38 +237,6 @@ const Game = () => {
                 />
               </div>
               <span className="ml-2">{brushSize[0]}px</span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-2 w-full pt-2 border-t">
-            <div className="flex flex-1 items-center">
-              <Input
-                placeholder="Drawing name"
-                value={drawingName}
-                onChange={(e) => setDrawingName(e.target.value)}
-                className="max-w-xs"
-              />
-              <Button onClick={handleSave} className="ml-2" disabled={drawingName.trim() === ''}>
-                Save Drawing
-              </Button>
-            </div>
-
-            <div className="flex flex-1 items-center">
-              <select
-                className="flex h-10 w-full max-w-xs rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                value={loadedDrawingName}
-                onChange={(e) => setLoadedDrawingName(e.target.value)}
-              >
-                <option value="">Select a drawing</option>
-                {Object.keys(savedDrawings).map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
-              </select>
-              <Button onClick={handleLoad} className="ml-2" disabled={!loadedDrawingName}>
-                Load Drawing
-              </Button>
             </div>
           </div>
         </CardFooter>
