@@ -47,15 +47,15 @@ deploy_production:
     - chmod 644 ~/.ssh/known_hosts
   script:
     # deploy client
-    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/client && rm -rf *"
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/projet/client && rm -rf *"
     - scp -r client/dist/* gitlab-ci@$SERVER_HOST:$CLIENT_PATH
     # deploy server
-    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/server && pnpm run delete:pm2 || true"
-    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/server && rm -rf *"
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/projet/server && pnpm run delete:pm2 || true"
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/projet/server && rm -rf *"
     - rm -rf server/node_modules
     - scp -r server/* gitlab-ci@$SERVER_HOST:$SERVER_PATH
-    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/server && pnpm i"
-    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/server && pnpm run build"
-    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/server && pnpm run start:pm2"
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/projet/server && pnpm i"
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/projet/server && pnpm run build"
+    - ssh gitlab-ci@$SERVER_HOST "cd /var/www/projet/server && pnpm run start:pm2"
   only:
-    - master
+    - vocal
