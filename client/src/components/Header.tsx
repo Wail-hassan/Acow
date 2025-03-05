@@ -7,13 +7,10 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import acowLogo from "@/assets/acow.png";
-import {useSelector} from "react-redux";
-import {RootState} from "@/logic/store/store.ts";
 import {Navigate, NavLink} from "react-router-dom";
 import FullscreenButton from "@/components/FullscreenButton.tsx";
 
-const Header = ({isAdmin}: {isAdmin: boolean}) => {
-  const currentEvent = useSelector((state: RootState) => state.events.currentEvent) ?? '';
+const Header = () => {
   return (
     <header className="w-full border-b border-gray-200 bg-white">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -28,13 +25,11 @@ const Header = ({isAdmin}: {isAdmin: boolean}) => {
           </div>
 
           <nav className="hidden sm:flex space-x-8">
-            {isAdmin ?
-              <NavLink to="/admin/events/" className="text-gray-600 hover:text-gray-900">
-                All Events
-              </NavLink>
-              : null
-            }
-            <NavLink to={(isAdmin ? "/admin" : "") + "/event/" + currentEvent}
+            <NavLink to="/admin/events/" className="text-gray-600 hover:text-gray-900">
+              All Events
+            </NavLink>
+
+            <NavLink to={"/event/"}
                      className="text-gray-600 hover:text-gray-900"
             >
               Current Event
@@ -53,16 +48,16 @@ const Header = ({isAdmin}: {isAdmin: boolean}) => {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
-                {isAdmin ?
-                  <DropdownMenuItem>
-                    <NavLink to="/admin/events/" className="text-gray-600 hover:text-gray-900">
-                      All Events
-                    </NavLink>
-                  </DropdownMenuItem>
-                  : null
-                }
+
+              <DropdownMenuItem>
+                <NavLink to="/admin/events/" className="text-gray-600 hover:text-gray-900">
+                  All Events
+                </NavLink>
+              </DropdownMenuItem>
+
+
                 <DropdownMenuItem>
-                  <NavLink to={(isAdmin ? "/admin" : "") + "/event/" + currentEvent}
+                  <NavLink to={"/event/"}
                            className="text-gray-600 hover:text-gray-900"
                   >
                     Current Event

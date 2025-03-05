@@ -5,7 +5,7 @@ const LoginPage = () => {
   
   return (
       <>
-        <Header isAdmin={true}/>
+        <Header/>
         <Login />
       </>
   );
