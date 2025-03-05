@@ -1,26 +1,41 @@
-import React, {Dispatch, FormEvent, SetStateAction, useState} from 'react';
+import { FormEvent, useState, useEffect } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import {RootState, store} from "@/logic/store/store.ts";
-import {setGameCreated, setGameJoined} from "@/logic/store/acowSlice.ts";
-import {useSelector} from "react-redux";
+import { RootState, store } from "@/logic/store/store.ts";
+import { setGameCreated, setGameJoined, setPeerId } from "@/logic/store/acowSlice.ts";
+import { useSelector, useDispatch } from "react-redux";
+import { useNavigate } from 'react-router-dom';
+import Peer from 'peerjs';
 
 type TabValue = 'join' | 'create';
 
-interface RoomProps {
-  setShowStartGame: Dispatch<SetStateAction<boolean>>
-  setShowRoomMenu: Dispatch<SetStateAction<boolean>>
-}
-
-const RoomMenu: React.FC<RoomProps> = ({setShowRoomMenu, setShowStartGame}) => {
+const Login = () => {
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [username, setUsername] = useState<string>('');
   const [roomId, setRoomId] = useState<string>('');
   const [activeTab, setActiveTab] = useState<TabValue>('join');
 
   const peerId = useSelector((state: RootState) => state.acow.player.peerId) ?? '';
+
+  useEffect(() => {
+    const newPeer = new Peer({
+      host: 'localhost',
+      port: 9000,
+      path: '/peerjs',
+    });
+
+    newPeer.on('open', (id) => {
+      dispatch(setPeerId(id));
+    });
+
+    newPeer.on('error', (err) => {
+      console.error('error connecting to the server', err);
+    });
+  }, [dispatch]);
 
   const sendJoinRoomRequest = (username: string, roomId: string) => {
     fetch('/acow/room/join', {
@@ -29,18 +44,19 @@ const RoomMenu: React.FC<RoomProps> = ({setShowRoomMenu, setShowStartGame}) => {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
-      body: JSON.stringify({username, roomId, peerId}),
+      body: JSON.stringify({ username, roomId, peerId }),
     }).then(res => {
       if (res.ok) {
-        store.dispatch(setGameJoined({username, roomId}));
-        setShowRoomMenu(false);
+        store.dispatch(setGameJoined({ username, roomId }));
+        console.log('joined room');
+        navigate('/room');
       }
     }).catch(err => console.error(err));
   }
 
   const handleJoinRoom = (e: FormEvent<HTMLFormElement>): void => {
     e.preventDefault();
-    const {u, r} = {u: username.trim(), r: roomId.trim()};
+    const { u, r } = { u: username.trim(), r: roomId.trim() };
     if (!u) {
       alert('Please enter a username');
       return;
@@ -66,13 +82,12 @@ const RoomMenu: React.FC<RoomProps> = ({setShowRoomMenu, setShowStartGame}) => {
         'Content-Type': 'application/json',
         'Accept': "application/json",
       },
-      body: JSON.stringify({username, peerId}),
+      body: JSON.stringify({ username, peerId }),
     }).then(res => res.json())
       .then(json => {
         if (json.roomId) {
-          store.dispatch(setGameCreated({username, roomId: json.roomId}));
-          setShowStartGame(true);
-          setShowRoomMenu(false);
+          store.dispatch(setGameCreated({ username, roomId: json.roomId }));
+          navigate('/room');
           console.log(json.roomId);
         }
       }).catch(err => console.error(err));
@@ -164,4 +179,4 @@ const RoomMenu: React.FC<RoomProps> = ({setShowRoomMenu, setShowStartGame}) => {
   );
 };
 
-export default RoomMenu;
+export default Login;

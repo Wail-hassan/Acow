@@ -1,8 +1,7 @@
 import '@/App.css'
-import AppRouter from "@/components/AppRouter.tsx";
+import AppRouter from "@/AppRouter.tsx";
 import {store} from "@/logic/store/store.ts";
 import {Provider} from "react-redux";
-import {isMobile} from "react-device-detect";
 
 // /admin/event/evt_1
 // /event/evt_1/question/q_1_1
@@ -13,7 +12,7 @@ function App() {
   // mobile users are standard users
   return (
     <Provider store={store}>
-      <AppRouter isAdmin={!isMobile}/>
+      <AppRouter/>
     </Provider>
   )
 }

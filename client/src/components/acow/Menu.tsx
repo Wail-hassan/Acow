@@ -1,7 +1,6 @@
 import {useDispatch, useSelector} from 'react-redux';
 import {ACOWState, setGameStarted, setPeerId, setRoundTurns, updatePeers} from "@/logic/store/acowSlice.ts";
 import {AppDispatch, RootState, store} from "@/logic/store/store.ts";
-import RoomMenu from "@/components/acow/RoomMenu.tsx";
 import Game from "@/components/acow/Game.tsx";
 import {useCallback, useEffect, useState} from "react";
 import RoomPlayersListHorizontal from "@/components/acow/RoomPlayersListHorizontal.tsx";
@@ -14,9 +13,6 @@ const Menu = () => {
 
   const [peer, setPeer] = useState<Peer | null>(null);
   const [serverConnected, setServerConnected] = useState(false);
-
-  const [showRoomMenu, setShowRoomMenu] = useState<boolean>(true);
-  const [showStartGame, setShowStartGame] = useState<boolean>(false);
 
   const handleStartGame = useCallback(() => {
     if (!acow.roomId || !acow.player.peerId) {
@@ -35,7 +31,6 @@ const Menu = () => {
       .then(json => {
         if (json.roomId) {
           dispatch(setGameStarted(true));
-          setShowRoomMenu(false);
         }
       }).catch(err => console.error(err));
   }, [dispatch, acow.roomId, acow.player.peerId]);
@@ -98,7 +93,7 @@ const Menu = () => {
           console.log("game started")
           for (const p of store.getState().acow.peers) {
             if (p.peerId) {
-              //setupPeerConnection(p.peerId);
+              setupPeerConnection(p.peerId);
             }
           }
           clearInterval(interval);
@@ -140,9 +135,8 @@ const Menu = () => {
       {acow.roomId && acow.gameStarted ? <Game/> :
         (
           <>
-            {!showRoomMenu && acow.peers && <RoomPlayersListHorizontal/>}
-            {showRoomMenu && <RoomMenu setShowStartGame={setShowStartGame} setShowRoomMenu={setShowRoomMenu}/>}
-            {showStartGame && <Button onClick={handleStartGame}>Start Game</Button>}
+            acow.peers && <RoomPlayersListHorizontal/>
+            showStartGame && <Button onClick={handleStartGame}>Start Game</Button>
           </>
         )
       }
