@@ -1,7 +1,7 @@
 import {Request, Response} from "express";
 import {MAX_ROOM_PLAYERS} from "../../../logic/acow/roomTypes";
 import {isValidUsernameFmt} from "../../../logic/acow/validation";
-import {Player, rooms} from "../../../state";
+import {getPlayersFromPeerId, Player, rooms} from "../../../state";
 
 interface JoinRoomRequest {
   roomId: string;
@@ -49,6 +49,12 @@ export default function joinRoom(req: Request, res: Response) {
   };
   room.players.push(player);
   rooms.set(roomId, room);
+
+  const peers = getPlayersFromPeerId('', room); // '' pour inclure tous les peers
+  req.app.get('io').to(roomId).emit('updatePeers', {
+    roomId,
+    peers: peers.map(p => ({ peerId: p.peerId, username: p.username }))
+  });
 
   res.json({});
 }
