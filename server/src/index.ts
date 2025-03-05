@@ -5,7 +5,6 @@ import { acowRouter } from './routers/acow/acow.router';
 import path from "path";
 import * as http from "node:http";
 import {PeerServer} from "peer";
-import {getPlayersFromPeerId, rooms} from "./state";
 
 const ENV: string = process.env.NODE_ENV || 'dev';
 
@@ -44,25 +43,7 @@ peerServer.on('connection', (client) => {
 });
 
 peerServer.on('disconnect', (client) => {
-  const peerId = client.getId();
   console.log(`Client disconnected: ${client.getId()}`);
-  for (const [roomId, room] of rooms) {
-    if (room.host.peerId === peerId) {
-      rooms.delete(roomId); // Supprime la room si l’hôte se déconnecte
-      io.emit('roomDeleted', { roomId });
-      break;
-    }
-    const playerIndex = room.players.findIndex((p) => p.peerId === peerId);
-    if (playerIndex !== -1) {
-      room.players.splice(playerIndex, 1); // Retire le joueur
-      const peers = getPlayersFromPeerId('', room); // Liste mise à jour
-      io.to(roomId).emit('updatePeers', {
-        roomId,
-        peers: peers.map(p => ({ peerId: p.peerId, username: p.username }))
-      });
-      break;
-    }
-  }
 });
 
 
