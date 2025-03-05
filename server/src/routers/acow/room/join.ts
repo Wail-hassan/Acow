@@ -1,6 +1,7 @@
 import {Request, Response} from "express";
 import {MAX_ROOM_PLAYERS} from "../../../logic/acow/roomTypes";
 import {isValidUsernameFmt} from "../../../logic/acow/validation";
+import {Player, rooms} from "../../../state";
 
 interface JoinRoomRequest {
   roomId: string;
