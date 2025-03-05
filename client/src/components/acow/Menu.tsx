@@ -1,44 +1,22 @@
 import {useDispatch, useSelector} from 'react-redux';
-import {ACOWState, setGameStarted, setPeerId, setRoundTurns, updatePeers} from "@/logic/store/acowSlice.ts";
-import {AppDispatch, RootState, store} from "@/logic/store/store.ts";
+import {setGameStarted, setPeerId, setRoundTurns, updatePeers} from "@/logic/store/acowSlice.ts";
+import {AppDispatch, RootState} from "@/logic/store/store.ts";
 import RoomMenu from "@/components/acow/RoomMenu.tsx";
 import Game from "@/components/acow/Game.tsx";
 import {useCallback, useEffect, useState} from "react";
 import RoomPlayersListHorizontal from "@/components/acow/RoomPlayersListHorizontal.tsx";
-import {Button} from "@/components/ui/button.tsx";
 import Peer from "peerjs";
+import StartGameBtn from "@/components/acow/StartGameBtn.tsx";
 
 const Menu = () => {
   const acow = useSelector((state: RootState) => state.acow);
   const dispatch = useDispatch<AppDispatch>();
 
   const [peer, setPeer] = useState<Peer | null>(null);
-  const [serverConnected, setServerConnected] = useState(false);
+  const [peersConnected, setPeersConnected] = useState(false);
 
   const [showRoomMenu, setShowRoomMenu] = useState<boolean>(true);
   const [showStartGame, setShowStartGame] = useState<boolean>(false);
-
-  const handleStartGame = useCallback(() => {
-    if (!acow.roomId || !acow.player.peerId) {
-      // todo cch: display error
-      return;
-    }
-
-    fetch('/acow/game/start', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': "application/json",
-      },
-      body: JSON.stringify({roomId: acow.roomId, peerId: acow.player.peerId}),
-    }).then(res => res.json())
-      .then(json => {
-        if (json.roomId) {
-          dispatch(setGameStarted(true));
-          setShowRoomMenu(false);
-        }
-      }).catch(err => console.error(err));
-  }, [dispatch, acow.roomId, acow.player.peerId]);
 
   const getRoomInfos = useCallback((roomId: string, peerId: string) => {
     fetch('/acow/room/get-infos', {
@@ -58,9 +36,10 @@ const Menu = () => {
       }).catch(err => console.error(err));
   }, [dispatch]);
 
-  const setupPeerConnection = useCallback((peerId: string) => {
-    if (serverConnected) {
-      const conn = peer!.connect(peerId);
+
+  const setupRoomPeerConnection = useCallback((remotePeerId: string) => {
+    if (acow.player.peerId) {
+      const conn = peer!.connect(remotePeerId);
 
       // ongoing connection to a player in the room
       conn.on('open', () => {
@@ -77,50 +56,29 @@ const Menu = () => {
           incomingConn.send("Hello from the other side!");
         });
         incomingConn.on('data', (data) => {
-          const acowState: ACOWState = store.getState().acow;
-          if (acowState.roundTurns[0] === incomingConn.connectionId) {
+          if (acow.roundTurns[0] === incomingConn.connectionId) {
             console.log("received canvas state", data);
           }
         });
       });
     }
-  }, [peer, serverConnected]);
+  }, [acow.player.peerId, acow.roundTurns, peer]);
+
 
   const setupServerConnection = useCallback(() => {
     peer!.on('open', (id) => {
-      setServerConnected(true);
       console.log('peer id:', id);
       dispatch(setPeerId(id));
-
-      const interval = setInterval(() => {
-        const acowState: ACOWState = store.getState().acow;
-        if (acowState.gameStarted) {
-          console.log("game started")
-          for (const p of store.getState().acow.peers) {
-            if (p.peerId) {
-              //setupPeerConnection(p.peerId);
-            }
-          }
-          clearInterval(interval);
-        }
-
-        const {roomId, peerId} = {
-          roomId: acowState.roomId,
-          peerId: acowState.player.peerId,
-        };
-        if (roomId && peerId) {
-          getRoomInfos(roomId, peerId);
-        }
-      }, 1000)
     });
 
     peer!.on('error', (err) => {
       console.error('error connecting to the server', err);
     });
-  }, [dispatch, getRoomInfos, peer]);
+  }, [dispatch, peer]);
 
+  // connect to the server and retrieve peer id
   useEffect(() => {
-    if (!peer || peer.disconnected) {
+    if (!peer) {
       setPeer(new Peer({
         //todo: cch
         //host: window.location.hostname,
@@ -130,19 +88,45 @@ const Menu = () => {
       }));
     }
 
-    if (peer && (!serverConnected || peer.disconnected)) {
+    if (peer && !acow.player.peerId) {
       setupServerConnection();
     }
-  }, [peer, setupPeerConnection, dispatch, getRoomInfos, serverConnected, setupServerConnection]);
+  }, [peer, setupRoomPeerConnection, dispatch, getRoomInfos, setupServerConnection, acow.player.peerId]);
 
-  return (
+
+  // connected to the server -> wait for game to start
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (acow.gameStarted) {
+        clearInterval(interval);
+      }
+      if (acow.roomId && acow.player.peerId) {
+        getRoomInfos(acow.roomId, acow.player.peerId);
+      }
+    }, 1000)
+  }, [acow.gameStarted, acow.player.peerId, acow.roomId, getRoomInfos]);
+
+
+  // game has started -> connect to all players in the room
+  useEffect(() => {
+    if (peer && acow.gameStarted && !peersConnected) {
+      for (const p of acow.peers) {
+        if (p.peerId) {
+          setupRoomPeerConnection(p.peerId);
+        }
+      }
+      setPeersConnected(true);
+    }
+  }, [acow.gameStarted, acow.peers, peer, peersConnected, setupRoomPeerConnection]);
+
+ return (
     <div className="w-full h-full">
       {acow.roomId && acow.gameStarted ? <Game/> :
         (
           <>
             {!showRoomMenu && acow.peers && <RoomPlayersListHorizontal/>}
             {showRoomMenu && <RoomMenu setShowStartGame={setShowStartGame} setShowRoomMenu={setShowRoomMenu}/>}
-            {showStartGame && <Button onClick={handleStartGame}>Start Game</Button>}
+            {showStartGame && <StartGameBtn/>}
           </>
         )
       }
