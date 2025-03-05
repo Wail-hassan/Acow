@@ -5,6 +5,7 @@ interface ACOWState {
   roomId: string | null;
   peers: Player[];
   gameStarted: boolean;
+  roundTurns: string[];
 }
 
 interface Player {
@@ -24,6 +25,7 @@ const initialState: ACOWState = {
   roomId: null,
   peers: [],
   gameStarted: false,
+  roundTurns: [],
 };
 
 const acowSlice = createSlice({
@@ -84,6 +86,16 @@ const acowSlice = createSlice({
         return {payload, meta: { noEmit }}
       }
     },
+    setRoundTurns: {
+      reducer(state, action: PayloadAction<string[]>) {
+        if (action.payload) {
+          state.roundTurns = action.payload;
+        }
+      },
+      prepare(payload: string[], noEmit: boolean = true) {
+        return {payload, meta: { noEmit }}
+      }
+    },
   }
 });
 
@@ -92,7 +104,8 @@ export const {
   updatePeers,
   setGameCreated,
   setGameJoined,
-  setGameStarted
+  setGameStarted,
+  setRoundTurns,
 } = acowSlice.actions;
 
 export default acowSlice.reducer;

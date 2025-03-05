@@ -23,7 +23,9 @@ export default function createRoom(req: Request, res: Response) {
   const room: Room = {
     host,
     players: [],
-    turn: -1,
+    gameStarted: false,
+    turns: [],
+    round: null,
   };
 
   const roomId = uuidv4();

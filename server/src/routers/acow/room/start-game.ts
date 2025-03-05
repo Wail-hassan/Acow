@@ -1,7 +1,8 @@
 import {Request, Response} from 'express';
 import {RoomRequest} from "../../../logic/acow/roomTypes";
 import {isValidUuidV4} from "../../../logic/acow/validation";
-import {rooms} from "../../../state";
+import {Player, rooms} from "../../../state";
+import {shuffleArray} from "../../../logic/acow/utils";
 
 export default function startGame(req: Request, res: Response) {
   const { roomId, peerId }: RoomRequest = req.body
@@ -20,7 +21,12 @@ export default function startGame(req: Request, res: Response) {
     return;
   }
 
-  rooms.set(roomId, {...room, turn: 0})
-  console.log("game start rooms", rooms)
+  let turns: string[] = [room.host.username];
+  room.players.forEach((player: Player) => {
+    turns.push(player.username);
+  })
+  turns = shuffleArray(turns);
+  turns.sort(() => Math.random() - 0.5);
+  rooms.set(roomId, {...room, turns, gameStarted: true});
   res.json({});
 }

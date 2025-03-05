@@ -1,8 +1,24 @@
 interface Room {
   host: Player;
   players: Player[];
-  // if -1 -> game hasn't started yet
-  turn: number;
+  gameStarted: boolean;
+  // username of drawing players ordered by turn
+  // if [] -> game hasn't started yet
+  turns: string[];
+  // current round
+  round: Round | null;
+}
+
+interface Round {
+  // timestamp of end of round
+  end: string;
+  // username of player drawing
+  drafter: string;
+  // word to guess
+  word: string;
+  // username of players who guessed the word
+  // ordered in guessing order
+  guessers: string[];
 }
 
 interface Player {

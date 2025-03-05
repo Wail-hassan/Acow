@@ -21,5 +21,5 @@ export default function getRoomInfos(req: Request, res: Response) {
     return;
   }
 
-  res.json({ peers: getPlayersFromPeerId(peerId, room), gameStarted: room.turn !== -1 })
+  res.json({ peers: getPlayersFromPeerId(peerId, room), gameStarted: room.gameStarted, turns: room.turns });
 }
