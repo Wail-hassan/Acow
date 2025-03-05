@@ -1,33 +1,15 @@
 import RoomPlayersListHorizontal from '@/components/acow/RoomPlayersListHorizontal';
-import { Button } from '@/components/ui/button';
 import {setGameStarted, setRoundTurns, updatePeers} from '@/logic/store/acowSlice';
 import { AppDispatch, RootState } from '@/logic/store/store';
 import {useCallback, useEffect} from 'react';
 import { useDispatch, useSelector } from 'react-redux';
+import StartGameBtn from "@/components/acow/StartGameBtn.tsx";
+import {useNavigate} from "react-router-dom";
 
 const RoomPage = () => {
   const acow = useSelector((state: RootState) => state.acow);
   const dispatch = useDispatch<AppDispatch>();
-
-  const handleStartGame = useCallback(() => {
-      if (!acow.roomId || !acow.player.peerId) {
-          throw new Error('roomId or peerId is null');
-      }
-  
-      fetch('/acow/game/start', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': "application/json",
-        },
-        body: JSON.stringify({roomId: acow.roomId, peerId: acow.player.peerId}),
-      }).then(res => res.json())
-        .then(json => {
-          if (json.roomId) {
-            dispatch(setGameStarted(true));
-          }
-        }).catch(err => console.error(err));
-    }, [dispatch, acow.roomId, acow.player.peerId]);
+  const navigate = useNavigate();
 
   const getRoomInfos = useCallback((roomId: string, peerId: string) => {
     fetch('/acow/room/get-infos', {
@@ -52,6 +34,7 @@ const RoomPage = () => {
     const interval = setInterval(() => {
       if (acow.gameStarted) {
         clearInterval(interval);
+        navigate('/game');
       }
       if (acow.roomId && acow.player.peerId) {
         getRoomInfos(acow.roomId, acow.player.peerId);
@@ -63,7 +46,7 @@ const RoomPage = () => {
     <div>
       <h1>room</h1>
       <RoomPlayersListHorizontal/>
-      {acow.player.isHost && <Button onClick={handleStartGame}>Start Game</Button>}
+      {acow.player.isHost && <StartGameBtn/>}
       </div>
   );
 };
