@@ -1,8 +1,8 @@
-import {Button} from "@/components/ui/button.tsx";
-import {useCallback} from "react";
-import {setGameStarted} from "@/logic/store/acowSlice.ts";
-import {useDispatch, useSelector} from "react-redux";
-import {AppDispatch, RootState} from "@/logic/store/store.ts";
+import { Button } from "@/components/ui/button.tsx";
+import { useCallback } from "react";
+import { setGameStarted } from "@/logic/store/acowSlice.ts";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/logic/store/store.ts";
 
 const StartGameBtn = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -10,7 +10,7 @@ const StartGameBtn = () => {
 
   const handleStartGame = useCallback(() => {
     if (!acow.roomId || !acow.player.peerId) {
-      // todo cch: display error
+      console.log("Missing roomId or peerId");
       return;
     }
 
@@ -20,18 +20,26 @@ const StartGameBtn = () => {
         'Content-Type': 'application/json',
         'Accept': "application/json",
       },
-      body: JSON.stringify({roomId: acow.roomId, peerId: acow.player.peerId}),
-    }).then(res => res.json())
+      body: JSON.stringify({ roomId: acow.roomId, peerId: acow.player.peerId }),
+    })
+      .then(res => {
+        if (!res.ok) {
+          throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        return res.json();
+      })
       .then(json => {
+        console.log('start game response:', json);
         if (json.roomId) {
           dispatch(setGameStarted(true));
         }
-      }).catch(err => console.error(err));
-  }, [dispatch, acow.roomId, acow.player.peerId]);
+      })
+      .catch(err => console.error('Fetch error:', err));
+  }, [acow.roomId, acow.player.peerId, dispatch]);
 
   return (
     <Button onClick={handleStartGame}>Start Game</Button>
-  )
-}
+  );
+};
 
 export default StartGameBtn;

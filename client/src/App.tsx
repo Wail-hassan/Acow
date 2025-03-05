@@ -1,5 +1,5 @@
 import '@/App.css'
-import AppRouter from "@/components/AppRouter.tsx";
+import AppRouter from "@/AppRouter.tsx";
 import {store} from "@/logic/store/store.ts";
 import {Provider} from "react-redux";
 
