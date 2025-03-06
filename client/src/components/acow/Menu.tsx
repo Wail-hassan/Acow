@@ -7,6 +7,7 @@ import {useCallback, useEffect, useState, useRef} from "react";
 import RoomPlayersListHorizontal from "@/components/acow/RoomPlayersListHorizontal.tsx";
 import Peer from "peerjs";
 import StartGameBtn from "@/components/acow/StartGameBtn.tsx";
+import {IS_PROD} from "@/env.ts";
 
 const Menu = () => {
   const acow = useSelector((state: RootState) => state.acow);
@@ -151,7 +152,7 @@ const Menu = () => {
       setPeer(new Peer({
         host: 'localhost',
         port: 9000,
-        path: '/peerjs',
+        path: IS_PROD ? '/acow/peerjs' : '/peerjs',
       }));
     }
 

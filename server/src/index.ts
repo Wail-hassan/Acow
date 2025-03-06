@@ -37,7 +37,7 @@ server.listen(port, () => {
   process.stdout.write(`Server started on port: ${port}\n`);
 });
 
-const peerServer = PeerServer({port: 9000, path: '/peerjs'})
+const peerServer = PeerServer({port: 9000, path: ENV === "dev" ? '/peerjs' : '/acow/peerjs'});
 peerServer.on('connection', (client) => {
   console.log(`Client connected: ${client.getId()}`);
 });
