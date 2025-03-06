@@ -150,8 +150,8 @@ const Menu = () => {
   useEffect(() => {
     if (!peer) {
       setPeer(new Peer({
-        host: '192.168.74.155',
-        port: 9000,
+        host: '192.168.74.155' /*'localhost'*/,
+        //port: 9000,
         path: IS_PROD ? '/acow/peerjs' : '/peerjs',
       }));
     }
