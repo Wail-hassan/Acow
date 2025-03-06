@@ -34,7 +34,7 @@ io.on("connection", (socket) => {
 });
 
 server.listen(port, () => {
-  process.stdout.write(`Server started on port: ${port}\n`);
+  process.stdout.write(`Server started on port: ${port} with env ${ENV}\n`);
 });
 
 const peerServer = PeerServer({port: 9000, path: "/peerjs", proxied: ENV !== "dev" });

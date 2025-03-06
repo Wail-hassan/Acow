@@ -149,11 +149,13 @@ const Menu = () => {
   // Connect to server and get peer ID
   useEffect(() => {
     if (!peer) {
+      console.log("is prod:", IS_PROD);
       setPeer(new Peer({
         host: '192.168.74.155' /*'localhost'*/,
         port: 80,
         path: IS_PROD ? '/acow/peerjs' : '/peerjs',
         secure: false,
+        debug: 3
       }));
     }
 
