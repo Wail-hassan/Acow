@@ -153,6 +153,7 @@ const Menu = () => {
         host: '192.168.74.155' /*'localhost'*/,
         port: 80,
         path: IS_PROD ? '/acow/peerjs' : '/peerjs',
+        secure: false,
       }));
     }
 
