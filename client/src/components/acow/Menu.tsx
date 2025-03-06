@@ -151,7 +151,7 @@ const Menu = () => {
     if (!peer) {
       setPeer(new Peer({
         host: '192.168.74.155' /*'localhost'*/,
-        //port: 9000,
+        port: 80,
         path: IS_PROD ? '/acow/peerjs' : '/peerjs',
       }));
     }
