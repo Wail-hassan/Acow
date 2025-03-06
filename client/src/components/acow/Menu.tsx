@@ -152,7 +152,7 @@ const Menu = () => {
       setPeer(new Peer({
         host: 'localhost',
         port: 9000,
-        path: IS_PROD ? '/acow/peerjs' : '/peerjs',
+        path: IS_PROD ? '/acow' : '/peerjs',
       }));
     }
 
