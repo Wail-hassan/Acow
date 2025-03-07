@@ -1,41 +1,23 @@
-import { FormEvent, useState, useEffect } from 'react';
+import { FormEvent, useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { RootState, store } from "@/logic/store/store.ts";
-import { setGameCreated, setGameJoined, setPeerId } from "@/logic/store/acowSlice.ts";
-import { useSelector, useDispatch } from "react-redux";
+import { setGameCreated, setGameJoined } from "@/logic/store/acowSlice.ts";
+import { useSelector } from "react-redux";
 import { useNavigate } from 'react-router-dom';
-import Peer from 'peerjs';
 
 type TabValue = 'join' | 'create';
 
 const Login = () => {
   const navigate = useNavigate();
-  const dispatch = useDispatch();
   const [username, setUsername] = useState<string>('');
   const [roomId, setRoomId] = useState<string>('');
   const [activeTab, setActiveTab] = useState<TabValue>('join');
 
-  const peerId = useSelector((state: RootState) => state.acow.player.peerId) ?? '';
-
-  useEffect(() => {
-    const newPeer = new Peer({
-      host: 'localhost',
-      port: 9000,
-      path: '/peerjs',
-    });
-
-    newPeer.on('open', (id) => {
-      dispatch(setPeerId(id));
-    });
-
-    newPeer.on('error', (err) => {
-      console.error('error connecting to the server', err);
-    });
-  }, [dispatch]);
+  const acow = useSelector((state: RootState) => state.acow);
 
   const sendJoinRoomRequest = (username: string, roomId: string) => {
     fetch('/acow/room/join', {
@@ -44,11 +26,11 @@ const Login = () => {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
       },
-      body: JSON.stringify({ username, roomId, peerId }),
-    }).then(res => {
-      if (res.ok) {
-        store.dispatch(setGameJoined({ username, roomId }));
-        console.log('joined room');
+      body: JSON.stringify({ username, roomId, peerId: acow.player.peerId }),
+    }).then(res => res.json())
+      .then(json => {
+      if (json.host) {
+        store.dispatch(setGameJoined({ username, roomId, host: json.host}));
         navigate('/room');
       }
     }).catch(err => console.error(err));
@@ -67,7 +49,7 @@ const Login = () => {
     }
 
     //todo cch: error if no peer id
-    if (!peerId) {
+    if (!acow.player.peerId) {
       alert("couldn't get peer id")
       return;
     }
@@ -82,13 +64,12 @@ const Login = () => {
         'Content-Type': 'application/json',
         'Accept': "application/json",
       },
-      body: JSON.stringify({ username, peerId }),
+      body: JSON.stringify({ username, peerId: acow.player.peerId }),
     }).then(res => res.json())
       .then(json => {
         if (json.roomId) {
           store.dispatch(setGameCreated({ username, roomId: json.roomId }));
           navigate('/room');
-          console.log(json.roomId);
         }
       }).catch(err => console.error(err));
   }
@@ -103,7 +84,7 @@ const Login = () => {
     }
 
     //todo cch: error if no peer id
-    if (!peerId) {
+    if (!acow.player.peerId) {
       alert("couldn't get peer id")
       return;
     }

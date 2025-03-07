@@ -1,0 +1,93 @@
+import RoomPlayersListHorizontal from '@/components/acow/RoomPlayersListHorizontal';
+import {addPeer, addPeerConnection, updateRoomInfos} from '@/logic/store/acowSlice';
+import { AppDispatch, RootState } from '@/logic/store/store';
+import {useCallback, useEffect} from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import StartGameBtn from "@/components/acow/StartGameBtn.tsx";
+import {useNavigate} from "react-router-dom";
+
+const RoomPage = () => {
+  const acow = useSelector((state: RootState) => state.acow);
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (acow.peer) {
+      acow.peer.on('connection', (rxConnection) => {
+        if (acow.host === "0") {
+          dispatch(addPeerConnection({connection: rxConnection, remotePeerId: rxConnection.peer, isHostConn: false, isTx: false}));
+        } else {
+          dispatch(addPeerConnection({connection: rxConnection, remotePeerId: rxConnection.peer, isHostConn: true, isTx: false}));
+        }
+      })
+    }
+  }, [acow.host, acow.peer, acow.player.peerId, dispatch]);
+
+  const getRoomInfos = useCallback((roomId: string, peerId: string) => {
+    fetch('/acow/room/get-infos', {
+      method: "POST",
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': "application/json",
+      },
+      body: JSON.stringify({roomId, peerId}),
+    }).then(res => res.json())
+      .then(json => {
+        if (acow.host === "0" && json.players) {
+          // game host -> knows every player's peer id and username
+          for (const plyr of json.players) {
+            //todo cch: double find (addPeerConnection)
+            const p = acow.peers.find(p => p.peerId === plyr.peerId);
+            if (!p) {
+              dispatch(addPeer({...plyr, connection: {tx: null, rx: null}}));
+            } else {
+              if (!p.connection.tx) {
+                const txConnection = acow.peer!.connect(plyr.peerId, { reliable: true });
+                dispatch(addPeerConnection({connection: txConnection, remotePeerId: plyr.peerId, isHostConn: false, isTx: true}));
+              }
+            }
+          }
+        } else if (json.hostPeerId && json.playersUsername) {
+          // game player -> only knows username of players + peer id / username of host
+          for (const username of json.playersUsername) {
+            const p = acow.peers.find(p => p.username === username);
+            if (!p) {
+              dispatch(addPeer({username, points: 0, connection: {tx: null, rx: null}, peerId: null}))
+            }
+          }
+
+          if (!acow.hostConnection.tx) {
+            const txConnection = acow.peer!.connect(json.hostPeerId, { reliable: true });
+            dispatch(addPeerConnection({connection: txConnection, remotePeerId: json.hostPeerId, isHostConn: true, isTx: true}));
+          }
+        }
+        if (typeof json.gameStarted === "boolean" && json.turnsOrder) {
+          dispatch(updateRoomInfos({gameStarted: json.gameStarted, turnsOrder: json.turnsOrder}));
+        }
+      }).catch(err => console.error(err));
+  }, [acow.host, acow.hostConnection.tx, acow.peer, acow.peers, dispatch]);
+
+  // connected to the server -> wait for game to start + retrieve room infos
+  useEffect(() => {
+    if (!acow.gameStarted) {
+      const interval = setInterval(() => {
+        if (acow.roomId && acow.player.peerId) {
+          getRoomInfos(acow.roomId, acow.player.peerId);
+        }
+      }, 1000);
+      return () => clearInterval(interval);
+    } else {
+      navigate('/game');
+    }
+  }, [acow.gameStarted, acow.player.peerId, acow.roomId, getRoomInfos, navigate]);
+
+  return (
+    <div>
+      <h1>room</h1>
+      <RoomPlayersListHorizontal/>
+      {acow.host === "0" && <StartGameBtn/>}
+      </div>
+  );
+};
+
+export default RoomPage;

@@ -1,13 +1,13 @@
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import { IS_PROD, SERVER_PATH } from "@/env.ts";
-import LoginPage from "@/Pages/LoginPage";
-import GamePage from "@/Pages/GamePage";
-import RoomPage from "@/Pages/RoomPage";
+import LoginPage from "@/pages/LoginPage";
+import GamePage from "@/pages/GamePage";
+import RoomPage from "@/pages/RoomPage";
 import {useDispatch, useSelector} from "react-redux";
 import {AppDispatch, RootState} from "./logic/store/store";
-import {useCallback, useEffect, useState} from "react";
+import {useEffect} from "react";
 import Peer from "peerjs";
-import {setPeerId} from "@/logic/store/acowSlice.ts";
+import {setPeer, setPeerId} from "@/logic/store/acowSlice.ts";
 
 const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
   const isAuthenticated = useSelector((state: RootState) => state.acow.roomId !== null);
@@ -17,35 +17,31 @@ const ProtectedRoute = ({ children }: { children: JSX.Element }) => {
 
 const AppRouter = () => {
   const acow = useSelector((state: RootState) => state.acow);
-  const [peer, setPeer] = useState<Peer | null>(null);
   const dispatch = useDispatch<AppDispatch>();
 
-  const setupServerConnection = useCallback(() => {
-    peer!.on('open', (id) => {
-      console.log('peer id:', id);
-      dispatch(setPeerId(id));
-    });
-
-    peer!.on('error', (err) => {
-      console.error('error connecting to the server', err);
-    });
-  }, [dispatch, peer]);
-
+  // connect to the server and retrieve peer id
   useEffect(() => {
-    if (!peer) {
-      setPeer(new Peer({
+    if (!acow.peer) {
+      dispatch(setPeer(new Peer({
         //todo: cch
         //host: window.location.hostname,
         host: 'localhost',
         port: 9000,
         path: '/peerjs',
-      }));
+      })));
     }
 
-    if (peer && !acow.player.peerId) {
-      setupServerConnection();
+    if (acow.peer && !acow.player.peerId) {
+      acow.peer.on('open', (id) => {
+        console.log("server connection peerId:", id);
+        dispatch(setPeerId(id));
+      });
+
+      acow.peer.on('error', (err) => {
+        console.error('error connecting to the server', err);
+      });
     }
-  }, [acow.player.peerId, peer, setupServerConnection]);
+  }, [acow.peer, acow.player.peerId, dispatch]);
 
   return (
     <BrowserRouter basename={IS_PROD ? SERVER_PATH : ""}>

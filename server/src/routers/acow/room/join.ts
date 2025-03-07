@@ -50,5 +50,5 @@ export default function joinRoom(req: Request, res: Response) {
   room.players.push(player);
   rooms.set(roomId, room);
 
-  res.json({});
+  res.json({host: room.host.username});
 }

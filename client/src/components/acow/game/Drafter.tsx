@@ -1,9 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, {useState, useRef, useEffect, useCallback} from 'react';
 import { Button } from '@/components/ui/button.tsx';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card.tsx';
 import { Slider } from '@/components/ui/slider.tsx';
 
-// Types
 interface StrokePoint {
   type: 'stroke';
   x0: number;
@@ -16,7 +15,7 @@ interface StrokePoint {
 
 type DrawHistory = StrokePoint[];
 
-const Game = () => {
+const Drafter = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [drawHistory, setDrawHistory] = useState<DrawHistory>([]);
@@ -24,25 +23,8 @@ const Game = () => {
   const [brushColor, setBrushColor] = useState<string>('#000000');
   const [brushSize, setBrushSize] = useState<number[]>([5]);
 
-  // Initialize canvas
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Load any saved drawing steps
-    if (currentStep >= 0) {
-      redrawCanvas();
-    }
-  }, []);
-
   // Redraw the canvas based on history
-  const redrawCanvas = (upToStep: number = currentStep): void => {
+  const redrawCanvas = useCallback((upToStep: number = currentStep): void => {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
@@ -67,7 +49,24 @@ const Game = () => {
         ctx.stroke();
       }
     }
-  };
+  }, [currentStep, drawHistory]);
+
+  // Initialize canvas
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Load any saved drawing steps
+    if (currentStep >= 0) {
+      redrawCanvas();
+    }
+  }, [currentStep, redrawCanvas]);
 
   // Handle mouse events
   const startDrawing = (e: React.MouseEvent<HTMLCanvasElement>): void => {
@@ -121,11 +120,9 @@ const Game = () => {
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    // Get the previous point
     const prevPoint = drawHistory[currentStep];
     if (!prevPoint) return;
 
-    // Create a new point continuing from the last point
     const newPoint: StrokePoint = {
       type: 'stroke',
       x0: prevPoint.x1,
@@ -136,12 +133,10 @@ const Game = () => {
       size: brushSize[0]
     };
 
-    // Add to history
     const newHistory = [...drawHistory, newPoint];
     setDrawHistory(newHistory);
     setCurrentStep(currentStep + 1);
 
-    // Draw the line
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -158,7 +153,6 @@ const Game = () => {
     setIsDrawing(false);
   };
 
-  // Handle undo
   const handleUndo = (): void => {
     if (currentStep >= 0) {
       setCurrentStep(currentStep - 1);
@@ -166,7 +160,6 @@ const Game = () => {
     }
   };
 
-  // Handle redo
   const handleRedo = (): void => {
     if (currentStep < drawHistory.length - 1) {
       setCurrentStep(currentStep + 1);
@@ -174,7 +167,6 @@ const Game = () => {
     }
   };
 
-  // Clear canvas
   const handleClear = (): void => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -258,4 +250,4 @@ const Game = () => {
   );
 };
 
-export default Game;
+export default Drafter;

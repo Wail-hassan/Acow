@@ -1,9 +1,7 @@
 prio:
-- socket io for connection
-- peerjs + ExpressPeerServer
-- add loading icon while connecting to server and getting peerId
 - handle peer.disconnected
 
 if time:
-- auth + check user can't create multiple rooms
 - room password protected
+- add loading icon while connecting to server and getting peerId
+- auth + check user can't create multiple rooms

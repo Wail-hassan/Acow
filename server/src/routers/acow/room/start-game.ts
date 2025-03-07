@@ -27,6 +27,6 @@ export default function startGame(req: Request, res: Response) {
   })
   turns = shuffleArray(turns);
   turns.sort(() => Math.random() - 0.5);
-  rooms.set(roomId, {...room, turns, gameStarted: true});
+  rooms.set(roomId, {...room, turnsOrder: turns, gameStarted: true});
   res.json({});
 }

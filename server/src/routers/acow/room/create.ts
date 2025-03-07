@@ -24,7 +24,7 @@ export default function createRoom(req: Request, res: Response) {
     host,
     players: [],
     gameStarted: false,
-    turns: [],
+    turnsOrder: [],
     round: null,
   };
 

@@ -1,37 +1,93 @@
 import {createSlice, PayloadAction} from "@reduxjs/toolkit";
+import Peer, {DataConnection} from "peerjs";
 
 interface ACOWState {
+  peer: Peer | null;
   player: Player;
   roomId: string | null;
+  // host player username ("0" if current player is hosting)
+  host: string | null;
+  hostConnection: Connection;
   peers: Player[];
   gameStarted: boolean;
-  roundTurns: string[];
+  turnsOrder: string[];
+  turn: number;
 }
 
 interface Player {
   peerId: string | null;
   username: string | null;
   points: number;
-  isHost: boolean;
+  connection: Connection;
 }
 
-interface SetGameActionPayload {
+interface Connection {
+  rx: DataConnection | null;
+  tx: DataConnection | null;
+}
+
+interface Round {
+  // round number
+  number: number;
+  // timestamp of end of round
+  end: string;
+  // username of player drawing
+  drafter: string;
+  // word to guess
+  word: string;
+  // username of players who guessed the word
+  // ordered in guessing order
+  guessers: string[];
+}
+
+interface SetGameCreatedPayload {
   username: string;
   roomId: string;
 }
 
+interface SetGameJoinedPayload extends SetGameCreatedPayload {
+  host: string;
+}
+
+interface UpdateRoomInfosPayload {
+  gameStarted: boolean;
+  turnsOrder: string[];
+}
+
+interface AddPeerConnectionPayload {
+  connection: DataConnection;
+  remotePeerId: string;
+  // connection is either Tx or Rx
+  isTx: boolean;
+  isHostConn: boolean;
+}
+
 const initialState: ACOWState = {
-  player: { peerId: null, username: null, points: 0, isHost: false},
+  peer: null,
+  player: { peerId: null, username: null, points: 0, connection: {tx: null, rx: null} },
+  host: null,
+  hostConnection: {tx: null, rx: null},
   roomId: null,
   peers: [],
   gameStarted: false,
-  roundTurns: [],
+  turn: 0,
+  turnsOrder: [],
 };
 
 const acowSlice = createSlice({
   name: 'acowApp',
   initialState,
   reducers: {
+    setPeer: {
+      reducer(state, action: PayloadAction<Peer>) {
+        if (action.payload) {
+          state.peer = action.payload;
+        }
+      },
+      prepare(payload: Peer, noEmit: boolean = true) {
+        return {payload, meta: { noEmit }}
+      }
+    },
     setPeerId: {
       reducer(state, action: PayloadAction<string>) {
         if (action.payload) {
@@ -42,37 +98,36 @@ const acowSlice = createSlice({
         return {payload, meta: { noEmit }}
       }
     },
-    updatePeers: {
-      reducer(state, action: PayloadAction<Player[]>) {
-        if (action.payload) {
-          state.peers = action.payload;
-        }
+    updateRoomInfos: {
+      reducer(state, action: PayloadAction<UpdateRoomInfosPayload>) {
+        state.gameStarted = action.payload.gameStarted;
+        state.turnsOrder = action.payload.turnsOrder;
       },
-      prepare(payload: Player[], noEmit: boolean = true) {
+      prepare(payload: UpdateRoomInfosPayload, noEmit: boolean = true) {
         return {payload, meta: { noEmit }}
       }
     },
     setGameCreated: {
-      reducer(state, action: PayloadAction<SetGameActionPayload>) {
+      reducer(state, action: PayloadAction<SetGameCreatedPayload>) {
         if (action.payload.roomId && action.payload.username) {
-          state.player.isHost = true;
           state.player.username = action.payload.username;
           state.roomId = action.payload.roomId;
+          state.host = "0";
         }
       },
-      prepare(payload: SetGameActionPayload, noEmit: boolean = true) {
+      prepare(payload: SetGameCreatedPayload, noEmit: boolean = true) {
         return {payload, meta: { noEmit }}
       }
     },
     setGameJoined: {
-      reducer(state, action: PayloadAction<SetGameActionPayload>) {
-        if (action.payload.roomId && action.payload.username) {
-          state.player.isHost = false;
+      reducer(state, action: PayloadAction<SetGameJoinedPayload>) {
+        if (action.payload.roomId && action.payload.username && action.payload.host) {
           state.player.username = action.payload.username;
           state.roomId = action.payload.roomId;
+          state.host = action.payload.host;
         }
       },
-      prepare(payload: SetGameActionPayload, noEmit: boolean = true) {
+      prepare(payload: SetGameJoinedPayload, noEmit: boolean = true) {
         return {payload, meta: { noEmit }}
       }
     },
@@ -86,13 +141,38 @@ const acowSlice = createSlice({
         return {payload, meta: { noEmit }}
       }
     },
-    setRoundTurns: {
-      reducer(state, action: PayloadAction<string[]>) {
-        if (action.payload) {
-          state.roundTurns = action.payload;
+    addPeer: {
+      reducer(state, action: PayloadAction<Player>) {
+        state.peers.push(action.payload)
+      },
+      prepare(payload: Player, noEmit: boolean = true) {
+        return {payload, meta: { noEmit }}
+      }
+    },
+    addPeerConnection: {
+      reducer(state, action: PayloadAction<AddPeerConnectionPayload>) {
+        if (action.payload.isHostConn) {
+          // player -> host connection
+          if (action.payload.isTx) {
+            state.hostConnection.tx = action.payload.connection;
+          } else {
+            state.hostConnection.rx = action.payload.connection;
+          }
+        } else {
+          // host -> player
+          const p = state.peers.find(p => p.peerId === action.payload.remotePeerId);
+          if (p) {
+            if (!p.connection.tx && action.payload.isTx) {
+              p.connection.tx = action.payload.connection;
+            } else if (!p.connection.rx && !action.payload.isTx) {
+              p.connection.rx = action.payload.connection;
+            }
+          } else {
+            console.error("remote player without peerId = ", action.payload.remotePeerId, "not found");
+          }
         }
       },
-      prepare(payload: string[], noEmit: boolean = true) {
+      prepare(payload: AddPeerConnectionPayload, noEmit: boolean = true) {
         return {payload, meta: { noEmit }}
       }
     },
@@ -100,13 +180,15 @@ const acowSlice = createSlice({
 });
 
 export const {
+  setPeer,
   setPeerId,
-  updatePeers,
+  updateRoomInfos,
   setGameCreated,
   setGameJoined,
   setGameStarted,
-  setRoundTurns,
+  addPeerConnection,
+  addPeer,
 } = acowSlice.actions;
 
 export default acowSlice.reducer;
-export type {ACOWState, Player};
+export type {ACOWState, Player, Round};
