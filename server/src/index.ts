@@ -20,7 +20,7 @@ app.get('/*', (_req, res) => {
   res.sendFile(HTML_FILE);
 });
 
-app.use('/api', acowRouter);
+app.use('/acow/api', acowRouter);
 
 const server = http.createServer(app);
 

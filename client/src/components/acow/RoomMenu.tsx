@@ -23,7 +23,7 @@ const RoomMenu: React.FC<RoomProps> = ({setShowRoomMenu, setShowStartGame}) => {
   const peerId = useSelector((state: RootState) => state.acow.player.peerId) ?? '';
 
   const sendJoinRoomRequest = (username: string, roomId: string) => {
-    fetch('/api/room/join', {
+    fetch('/acow/api/room/join', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -60,7 +60,7 @@ const RoomMenu: React.FC<RoomProps> = ({setShowRoomMenu, setShowStartGame}) => {
   };
 
   const sendCreateRoomRequest = (username: string) => {
-    fetch('/api/room/create', {
+    fetch('/acow/api/room/create', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
