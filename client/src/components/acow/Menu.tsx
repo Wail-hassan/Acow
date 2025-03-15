@@ -114,7 +114,7 @@ const Menu = () => {
 
   // Get room information from server
   const getRoomInfos = useCallback((roomId: string, peerId: string) => {
-    fetch('/acow/room/get-infos', {
+    fetch('/api/room/get-infos', {
       method: "POST",
       headers: {
         'Content-Type': 'application/json',
