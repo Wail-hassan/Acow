@@ -12,6 +12,7 @@ interface ACOWState {
   gameStarted: boolean;
   turnsOrder: string[];
   turn: number;
+  pickedWord: string | null;
 }
 
 interface Player {
@@ -72,6 +73,7 @@ const initialState: ACOWState = {
   gameStarted: false,
   turn: 0,
   turnsOrder: [],
+  pickedWord: null,
 };
 
 const acowSlice = createSlice({
@@ -176,6 +178,16 @@ const acowSlice = createSlice({
         return {payload, meta: { noEmit }}
       }
     },
+    setPickedWord: {
+      reducer(state, action: PayloadAction<string>) {
+        if (action.payload) {
+          state.pickedWord = action.payload
+        }
+      },
+      prepare(payload: string, noEmit: boolean = true) {
+        return {payload, meta: { noEmit }}
+      }
+    }
   }
 });
 
@@ -188,6 +200,7 @@ export const {
   setGameStarted,
   addPeerConnection,
   addPeer,
+  setPickedWord,
 } = acowSlice.actions;
 
 export default acowSlice.reducer;

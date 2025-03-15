@@ -4,9 +4,9 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { RootState, store } from "@/logic/store/store.ts";
+import {AppDispatch, RootState} from "@/logic/store/store.ts";
 import { setGameCreated, setGameJoined } from "@/logic/store/acowSlice.ts";
-import { useSelector } from "react-redux";
+import {useDispatch, useSelector} from "react-redux";
 import { useNavigate } from 'react-router-dom';
 
 type TabValue = 'join' | 'create';
@@ -18,6 +18,7 @@ const Login = () => {
   const [activeTab, setActiveTab] = useState<TabValue>('join');
 
   const acow = useSelector((state: RootState) => state.acow);
+  const dispatch = useDispatch<AppDispatch>();
 
   const sendJoinRoomRequest = (username: string, roomId: string) => {
     fetch('/acow/room/join', {
@@ -30,7 +31,7 @@ const Login = () => {
     }).then(res => res.json())
       .then(json => {
       if (json.host) {
-        store.dispatch(setGameJoined({ username, roomId, host: json.host}));
+        dispatch(setGameJoined({ username, roomId, host: json.host}));
         navigate('/room');
       }
     }).catch(err => console.error(err));
@@ -68,7 +69,7 @@ const Login = () => {
     }).then(res => res.json())
       .then(json => {
         if (json.roomId) {
-          store.dispatch(setGameCreated({ username, roomId: json.roomId }));
+          dispatch(setGameCreated({ username, roomId: json.roomId }));
           navigate('/room');
         }
       }).catch(err => console.error(err));
