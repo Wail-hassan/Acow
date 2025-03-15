@@ -75,12 +75,11 @@ const Canvas = () => {
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
 
     setIsDrawing(true);
 
-    // Save the starting point
     const newPoint: StrokePoint = {
       type: 'stroke',
       x0: x,
@@ -91,14 +90,12 @@ const Canvas = () => {
       size: brushSize[0]
     };
 
-    // Remove any "future" steps if we're not at the end of history
     const newHistory = drawHistory.slice(0, currentStep + 1);
     newHistory.push(newPoint);
 
     setDrawHistory(newHistory);
     setCurrentStep(currentStep + 1);
 
-    // Actually draw the point
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -118,8 +115,8 @@ const Canvas = () => {
     if (!canvas) return;
 
     const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+    const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const y = (e.clientY - rect.top) * (canvas.height / rect.height);
 
     const prevPoint = drawHistory[currentStep];
     if (!prevPoint) return;
