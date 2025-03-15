@@ -53,6 +53,7 @@ const Menu = () => {
         if (json.peers && typeof json.gameStarted === "boolean" && json.turns) {
           dispatch(updatePeers(json.peers));
           dispatch(setGameStarted(json.gameStarted));
+
           dispatch(setRoundTurns(json.turns));
         }
       }).catch(err => console.error(err));

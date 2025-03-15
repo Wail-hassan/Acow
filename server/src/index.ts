@@ -27,6 +27,11 @@ const server = http.createServer(app);
 const io = new Server(server);
 io.on("connection", (socket) => {
   console.log("client connected")
+
+  socket.on('signal', (data) => {
+    const { peerId, signal } = data;
+    socket.broadcast.emit('signal', { signal, from: socket.id, to: peerId });
+  });
   socket.onAny((action, payload) => {
     console.log(action)
     socket.broadcast.emit(action, payload);

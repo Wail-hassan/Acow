@@ -1,7 +1,14 @@
-import React, { useState, useRef, useEffect } from 'react';
+import  { useState, useRef, useEffect } from 'react';
 import { Button } from '@/components/ui/button.tsx';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card.tsx';
 import { Slider } from '@/components/ui/slider.tsx';
+import {ScrollArea} from "@/components/ui/scroll-area.tsx";
+import { MessageSquare} from "lucide-react";
+import {useDispatch, useSelector} from "react-redux";
+import {AppDispatch, RootState} from "@/logic/store/store.ts";
+import {addMessage, ChatMessage} from "@/logic/store/acowSlice.ts";
+import {v4 as uuidv4} from "uuid";
+import Peer , { DataConnection }from 'peerjs';
 
 // Types
 interface StrokePoint {
@@ -23,6 +30,15 @@ const Game = () => {
   const [currentStep, setCurrentStep] = useState<number>(-1);
   const [brushColor, setBrushColor] = useState<string>('#000000');
   const [brushSize, setBrushSize] = useState<number[]>([5]);
+  const messages = useSelector((state: RootState) => state.acow.messages);
+  const [message, setMessage] = useState('');
+  const player = useSelector((state: RootState) => state.acow.player);
+  const [connections, setConnections] = useState<{ [key: string]: DataConnection }>({});
+  const [ peer,setPeer] = useState<Peer | null>(null);
+  const peerIds = useSelector((state: RootState) => state.acow.peers).map((p) => p.peerId);
+
+
+  const dispatch = useDispatch<AppDispatch>();
 
   // Initialize canvas
   useEffect(() => {
@@ -189,6 +205,81 @@ const Game = () => {
     setCurrentStep(-1);
   };
 
+///////////////////////// -- Partie Messages --/////////////////////////////////////////////////////////////
+  // Handle sending messages
+  useEffect(() => {
+    if (player.peerId) {
+      const newPeer = new Peer(player.peerId.toString(), {
+        host: 'localhost',
+        port: 9000,
+        path: '/peerjs',
+      });
+
+      newPeer.on('open', (id) => {
+        connectToPeers(newPeer);
+        console.log(`Connected with ID: ${id}`);
+
+      });
+
+      newPeer.on('connection', (conn) => {
+        conn.on('data', (data) => {
+          if (typeof data !== 'string') return;
+          const newMessage: ChatMessage = JSON.parse(data);
+          dispatch(addMessage(newMessage));
+        });
+
+        conn.on('open', () => {
+          console.log(`Connection opened with peer: ${conn.peer}`);
+          setConnections((prev) => ({ ...prev, [conn.peer]: conn }));
+        });
+
+        //setConnections((prev) => ({...prev, [conn.peer]: conn}));
+      });
+
+      setPeer(newPeer);
+      console.log(peer);
+      return () => {
+        newPeer.destroy();
+      };
+    }
+  }, [dispatch, player.peerId]);
+
+
+  const connectToPeers = (peer: Peer) => {
+    peerIds.forEach((peerId) => {
+      if (peerId === player.peerId) return;
+      if(peerId === null) return;
+      if (connections[peerId]) return;
+
+
+      const conn = peer.connect(peerId.toString());
+      conn.on('open', () => {
+        setConnections((prev) => ({...prev, [conn.peer]: conn}));
+      });
+    });
+  };
+  const handleSend = (): void => {
+      if (message.trim()) {
+        console.log(message);
+        const newMessage: ChatMessage = {
+          id: uuidv4(),
+          senderId : player.username,
+          content: message,
+          timestamp: new Date(),
+        };
+        console.log(newMessage);
+        Object.values(connections).forEach((conn) => {
+          console.log('sending message to', conn.peer);
+          console.log(newMessage);
+          conn.send(JSON.stringify(newMessage));
+        });
+
+        dispatch(addMessage(newMessage));
+        setMessage('');
+      }
+
+    };
+
   return (
     <div className="flex flex-col space-y-4 w-full max-w-4xl">
       <Card>
@@ -254,6 +345,39 @@ const Game = () => {
           </div>
         </CardContent>
       </Card>
+
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-center"> Chat</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <ScrollArea className="h-48">
+            <div className="mb-2">
+              <input
+                  type="text"
+                  placeholder="Write a message..."
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  className="w-full p-2 border rounded-md"
+              />
+              <Button className="mt-2 w-full" onClick={handleSend}>Send</Button>
+            </div>
+            <ul className="space-y-2">
+              {messages.map((msg) => (
+                  <li key={msg.id} className="flex items-center p-2 rounded-md bg-slate-100 dark:bg-slate-800">
+                    <MessageSquare className="mr-2 h-5 w-5 text-slate-500" />
+                    <div>
+                      <p className="text-sm font-semibold">{msg.senderId}</p>
+                      <p className="text-sm">{msg.content}</p>
+                    </div>
+                  </li>
+              ))}
+            </ul>
+          </ScrollArea>
+        </CardContent>
+      </Card>
+
     </div>
   );
 };

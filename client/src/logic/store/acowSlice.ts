@@ -1,11 +1,13 @@
 import {createSlice, PayloadAction} from "@reduxjs/toolkit";
 
+
 interface ACOWState {
   player: Player;
   roomId: string | null;
   peers: Player[];
   gameStarted: boolean;
   roundTurns: string[];
+  messages: ChatMessage[];
 }
 
 interface Player {
@@ -13,6 +15,13 @@ interface Player {
   username: string | null;
   points: number;
   isHost: boolean;
+}
+
+interface ChatMessage {
+  id: string;
+  senderId: string | null;
+  content: string;
+  timestamp: Date;
 }
 
 interface SetGameActionPayload {
@@ -26,6 +35,7 @@ const initialState: ACOWState = {
   peers: [],
   gameStarted: false,
   roundTurns: [],
+  messages: [],
 };
 
 const acowSlice = createSlice({
@@ -96,6 +106,14 @@ const acowSlice = createSlice({
         return {payload, meta: { noEmit }}
       }
     },
+    addMessage: {
+      reducer(state, action: PayloadAction<ChatMessage>) {
+        state.messages.push(action.payload);
+      },
+      prepare(payload: ChatMessage, noEmit: boolean = true) {
+        return { payload, meta: { noEmit } };
+      }
+    },
   }
 });
 
@@ -106,7 +124,8 @@ export const {
   setGameJoined,
   setGameStarted,
   setRoundTurns,
+    addMessage
 } = acowSlice.actions;
 
 export default acowSlice.reducer;
-export type {ACOWState, Player};
+export type {ACOWState, Player , ChatMessage, SetGameActionPayload};
