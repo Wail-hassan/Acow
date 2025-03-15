@@ -2,6 +2,7 @@ import React, {useState, useRef, useEffect, useCallback} from 'react';
 import { Button } from '@/components/ui/button.tsx';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card.tsx';
 import { Slider } from '@/components/ui/slider.tsx';
+import {Trash2} from "lucide-react";
 
 interface StrokePoint {
   type: 'stroke';
@@ -15,7 +16,7 @@ interface StrokePoint {
 
 type DrawHistory = StrokePoint[];
 
-const Drafter = () => {
+const Canvas = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [drawHistory, setDrawHistory] = useState<DrawHistory>([]);
@@ -51,7 +52,7 @@ const Drafter = () => {
     }
   }, [currentStep, drawHistory]);
 
-  // Initialize canvas
+  // init canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -184,9 +185,6 @@ const Drafter = () => {
   return (
     <div className="flex flex-col space-y-4 w-full max-w-4xl">
       <Card>
-        <CardHeader>
-          <CardTitle>Serializable Canvas</CardTitle>
-        </CardHeader>
         <CardContent>
           <div className="border border-gray-300 rounded-lg overflow-hidden">
             <canvas
@@ -205,7 +203,9 @@ const Drafter = () => {
           <div className="flex flex-wrap gap-2 w-full">
             <Button onClick={handleUndo} disabled={currentStep < 0}>Undo</Button>
             <Button onClick={handleRedo} disabled={currentStep >= drawHistory.length - 1}>Redo</Button>
-            <Button onClick={handleClear} variant="destructive">Clear</Button>
+            <Button onClick={handleClear} variant="destructive">
+              <Trash2 className="h-4 w-4"/>
+            </Button>
             <div className="flex items-center ml-4">
               <label htmlFor="colorPicker" className="mr-2">Color:</label>
               <input
@@ -248,6 +248,6 @@ const Drafter = () => {
       </Card>
     </div>
   );
-};
+}
 
-export default Drafter;
+export default Canvas;

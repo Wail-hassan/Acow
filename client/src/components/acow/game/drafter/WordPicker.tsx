@@ -1,0 +1,89 @@
+import {useState, useEffect} from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import {useDispatch, useSelector} from "react-redux";
+import {AppDispatch, RootState} from "@/logic/store/store.ts";
+import {setPickedWord} from "@/logic/store/acowSlice.ts";
+
+const WordPicker = () => {
+  const [words, setWords] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const dispatch = useDispatch<AppDispatch>();
+  const roomId = useSelector((state: RootState) => state.acow.roomId);
+  const peerId = useSelector((state: RootState) => state.acow.player.peerId);
+
+  useEffect(() => {
+    if (!words.length && roomId && peerId) {
+      setLoading(true);
+
+      fetch("/acow/game/get-random-words", {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: JSON.stringify({ roomId, peerId }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          console.log("aaaaaa", data)
+          if (data.words) {
+            setWords(data.words);
+          }
+        })
+        .catch ((err) => {
+          setError("Failed to fetch words");
+          console.error("couldn't fetch words:", err);
+          setLoading(false);
+        });
+
+      console.log("words", words);
+      setLoading(false);
+    }
+  }, [peerId, roomId, words]);
+
+  /*
+  const handleSelectWord = (word: FormEvent<HTMLFormElement>) => {
+    setSelectedWord(word.t);
+  };
+   */
+
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="text-lg font-medium text-gray-500">Loading words...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="flex justify-center items-center h-64">
+        <div className="text-lg font-medium text-red-500">{error}</div>
+      </div>
+    );
+  }
+
+  return (
+    <Card className="w-full max-w-md mx-auto">
+      <CardContent className="pt-6">
+        <h2 className="text-xl font-bold text-center mb-6">Choose a word</h2>
+        <div className="flex justify-center items-center gap-4 flex-wrap">
+          {words.map((word) => (
+            <Button
+              key={word}
+              className="text-lg px-6 py-4 relative"
+              onClick={() => dispatch(setPickedWord(word))}
+            >
+              {word}
+            </Button>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
+export default WordPicker;
