@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import {useDispatch, useSelector} from "react-redux";
 import {AppDispatch, RootState} from "@/logic/store/store.ts";
 import {setStartRoundData} from "@/logic/store/acowSlice.ts";
+import {IS_PROD} from "@/env.ts";
 
 const WordPicker = () => {
   const [words, setWords] = useState([]);
@@ -18,7 +19,7 @@ const WordPicker = () => {
     if (!words.length && roomId && peerId) {
       setLoading(true);
 
-      fetch("/acow/api/game/get-random-words", {
+      fetch(IS_PROD ? "/acow/api/game/get-random-words" : "/api/game/get-random-words", {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',

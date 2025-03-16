@@ -4,6 +4,7 @@ import { RootState } from "@/logic/store/store.ts";
 import { useEffect, useState } from "react";
 import { FaPaintBrush } from "react-icons/fa";
 import {Avatar, AvatarFallback, AvatarImage} from "@/components/ui/avatar.tsx";
+import VoiceChat from "@/components/acow/game/VoiceChat.tsx";
 
 interface PlayerWithPoints {
   username: string;
@@ -32,7 +33,8 @@ const GamePlayersListVertical = () => {
 
   return (
       <div className="w-64 m-6 h-[calc(100svh-3rem)] bg-lightblue opacity-75 border-r border-gray-200 rounded-lg">
-        <div className="p-4 border-b border-gray-200">
+        <div className="flex p-4 border-b border-gray-200">
+          <VoiceChat/>
           <h2 className="font-semibold text-lg">Players</h2>
         </div>
         <ScrollArea>

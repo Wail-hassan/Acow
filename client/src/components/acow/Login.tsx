@@ -9,6 +9,7 @@ import { setGameCreated, setGameJoined } from "@/logic/store/acowSlice.ts";
 import {useDispatch, useSelector} from "react-redux";
 import { useNavigate } from 'react-router-dom';
 import acowImg from '@/assets/acow.png'
+import {IS_PROD} from "@/env.ts";
 
 type TabValue = 'join' | 'create';
 
@@ -65,7 +66,7 @@ const Login = () => {
   };
 
   const sendCreateRoomRequest = (username: string) => {
-    fetch('/acow/api/room/create', {
+    fetch(IS_PROD ? '/acow/api/room/create' : '/api/room/create', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

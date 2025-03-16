@@ -221,7 +221,6 @@ const Game = () => {
   return (
     <div className="flex h-vh">
       <GamePlayersListVertical/>
-      <VoiceChat />
       <div className="flex-1 flex flex-col">
         {listenersReady &&
           (isPlayerTurn ? <Drafter/> : <Guesser canvasPoints={canvasPoints} setCanvasPoints={setCanvasPoints}/>)

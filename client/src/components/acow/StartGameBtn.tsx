@@ -3,6 +3,7 @@ import { useCallback } from "react";
 import { setGameStarted } from "@/logic/store/acowSlice.ts";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/logic/store/store.ts";
+import {IS_PROD} from "@/env.ts";
 
 const StartGameBtn = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -14,7 +15,7 @@ const StartGameBtn = () => {
       return;
     }
 
-    fetch('/acow/api/game/start', {
+    fetch(IS_PROD ? '/acow/api/game/start' : '/api/game/start', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
