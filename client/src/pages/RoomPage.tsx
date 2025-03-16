@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import StartGameBtn from "@/components/acow/StartGameBtn.tsx";
 import {useNavigate} from "react-router-dom";
 import ShareButton from "@/components/acow/ShareButton.tsx";
+import VoiceChat from "@/components/acow/game/VoiceChat.tsx";
 
 const RoomPage = () => {
   const acow = useSelector((state: RootState) => state.acow);
@@ -88,6 +89,7 @@ const RoomPage = () => {
         room
       </h1>
       <RoomPlayersListHorizontal/>
+      <VoiceChat/>
       <div className="flex justify-center items-center gap-4 p-4">
         {acow.host === "0" && <StartGameBtn/>}
         <ShareButton roomId={acow.roomId}/>

@@ -18,7 +18,7 @@ const WordPicker = () => {
     if (!words.length && roomId && peerId) {
       setLoading(true);
 
-      fetch("/acow/game/get-random-words", {
+      fetch("/acow/api/game/get-random-words", {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
