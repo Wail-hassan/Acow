@@ -139,15 +139,11 @@ const VoiceChat: React.FC = () => {
 
       <button
         onClick={toggleMute}
-        className="p-2 rounded-full bg-gray-200 hover:bg-gray-300 transition-colors"
+        className="p-2 m-2 rounded-full bg-gray-200 hover:bg-gray-300 transition-colors"
         title={isMuted ? "Unmute microphone" : "Mute microphone"}
       >
         {isMuted ? <MicOffIcon size={20} /> : <MicIcon size={20} />}
       </button>
-
-      <div className="text-xs mt-1 text-gray-500">
-        {acow.peers.length} connected {acow.peers.length === 1 ? 'player' : 'players'}
-      </div>
     </div>
   );
 };
