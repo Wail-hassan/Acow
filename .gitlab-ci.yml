@@ -59,3 +59,4 @@ deploy_production:
     - ssh gitlab-ci@$SERVER_HOST "cd /var/www/tp2/server && pnpm run start:pm2"
   only:
     - master
+    - main

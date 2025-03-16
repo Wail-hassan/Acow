@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { useSelector } from 'react-redux';
 import { RootState } from '@/logic/store/store';
-import { Mic, MicOff } from 'lucide-react'; // Optionnel pour les icônes
+import { Mic, MicOff } from 'lucide-react';
+import {MediaConnection} from "peerjs"; // Optionnel pour les icônes
 
 interface VoiceChatProps {
   className?: string;
@@ -117,7 +118,7 @@ const VoiceChat: React.FC<VoiceChatProps> = ({ className }) => {
       initializeLocalStream();
 
       // Écouter les appels entrants
-      const handleIncomingCall = (call: any) => {
+      const handleIncomingCall = (call: MediaConnection) => {
         console.log(`Receiving audio call from ${call.peer}`);
 
         if (localStreamRef.current) {
@@ -158,6 +159,7 @@ const VoiceChat: React.FC<VoiceChatProps> = ({ className }) => {
         }
 
         // Nettoyer tous les éléments audio
+        // eslint-disable-next-line react-hooks/exhaustive-deps
         Object.keys(audioElementsRef.current).forEach(peerId => {
           cleanupPeerConnection(peerId);
         });
