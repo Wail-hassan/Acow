@@ -3,6 +3,7 @@ import {RootState} from "@/logic/store/store.ts";
 import {Card, CardContent} from "@/components/ui/card.tsx";
 import React, {useEffect, useRef} from "react";
 import {CanvasMsg} from "@/logic/game/peerMessage.ts";
+import GameHeader from "@/components/acow/game/GameHeader.tsx";
 
 interface GuesserCanvasProps {
   canvasPoints: Map<number, CanvasMsg>;
@@ -38,9 +39,7 @@ const Guesser: React.FC<GuesserCanvasProps> = ({canvasPoints, setCanvasPoints}) 
       {
         wordToGuess && (
           <>
-            <div className="p-3 border-b border-gray-200">
-              <h2 className="font-semibold text-lg">Guess the word: {wordToGuess.split('').join(' ')}</h2>
-            </div>
+            <GameHeader word={wordToGuess} />
 
             {/*<Canvas/>*/}
             <div
