@@ -36,7 +36,7 @@ const RoomPage = () => {
         if (acow.host === "0" && json.players) {
           // game host -> knows every player's peer id and username
           for (const plyr of json.players) {
-            //todo cch: double find (addPeerConnection)
+            //todo opti: avoid double find (addPeerConnection)
             const p = acow.peers.find(p => p.peerId === plyr.peerId);
             if (!p) {
               dispatch(addPeer({...plyr, connection: {tx: null, rx: null}}));
@@ -50,8 +50,8 @@ const RoomPage = () => {
         } else if (json.hostPeerId && json.playersUsername) {
           // game player -> only knows username of players + peer id / username of host
           for (const username of json.playersUsername) {
-            const p = acow.peers.find(p => p.username === username);
-            if (!p) {
+            const exists = acow.peers.some(p => p.username === username);
+            if (!exists) {
               dispatch(addPeer({username, points: 0, connection: {tx: null, rx: null}, peerId: null}))
             }
           }

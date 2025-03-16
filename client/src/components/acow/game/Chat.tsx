@@ -3,32 +3,46 @@ import { Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import {useSelector} from "react-redux";
+import {RootState} from "@/logic/store/store.ts";
+import {RoundMessage} from "@/logic/game/peerMessage.ts";
+import {generateRandomId} from "@/logic/fields.ts";
 
 interface ChatProps {
   sendEnabled: boolean;
 }
 
 const Chat: React.FC<ChatProps> = ({sendEnabled}) => {
-  const [messages, setMessages] = useState([
-    { id: 1, username: "Emma", content: "Hey everyone! How's it going?" },
-    { id: 2, username: "Alex", content: "Just finished the design for the landing page!" },
-    { id: 3, username: "Taylor", content: "Looks great! Could you share it with the team?" },
-    { id: 4, username: "Jordan", content: "I'll be joining the meeting in 5 minutes." }
-  ]);
-
+  const acow = useSelector((state: RootState) => state.acow);
   const [newMessage, setNewMessage] = useState("");
 
   const handleSendMessage = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (newMessage.trim() === "") return;
 
-    const message = {
-      id: messages.length + 1,
-      username: "You",
-      content: newMessage
+    setNewMessage(newMessage.trim());
+    if (!newMessage) return;
+
+    const chatMessage: RoundMessage = {
+      sender: acow.player.username!,
+      type: "chat",
+      content: {id: generateRandomId(), text: newMessage},
     };
 
-    setMessages([...messages, message]);
+    if (acow.host !== "0") {
+      // player isn't host -> send msg to host who will forward it to the drafter
+      acow.hostConnection.tx?.send({...chatMessage, drafterOnly: true});
+    } else {
+      // player is also host -> send msg to drafter directly
+      const drafterTx = acow.peers.find(p => p.username === acow.turnsOrder[acow.turn]);
+      if (!drafterTx) {
+        //todo: show error
+        console.error("couldn't retrieve drafter tx connection");
+        return;
+      }
+      drafterTx.connection.tx?.send({...chatMessage});
+    }
+
+    //setMessages([...messages, message]);
     setNewMessage("");
   };
 
@@ -40,29 +54,29 @@ const Chat: React.FC<ChatProps> = ({sendEnabled}) => {
 
       <ScrollArea className="flex-1 p-4">
         <div className="space-y-4">
-          {messages.map((message) => (
+          {acow.round.messages.map((message) => (
             <div
               key={message.id}
-              className={`flex flex-col ${message.username === "You" ? "items-end" : "items-start"}`}
+              className={`flex flex-col ${message.sender === acow.player.username ? "items-end" : "items-start"}`}
             >
               <div
                 className={`rounded-lg p-3 max-w-xs ${
-                  message.username === "You"
+                  message.sender === acow.player.username 
                     ? "bg-primary text-primary-foreground"
                     : "border border-gray-200"
                 }`}
               >
-                {message.username !== "You" && (
-                  <p className="text-xs font-semibold mb-1">{message.username}</p>
+                {message.sender !== acow.player.username && (
+                  <p className="text-xs font-semibold mb-1">{message.sender}</p>
                 )}
-                <p className="text-sm">{message.content}</p>
+                <p className="text-sm">{message.text}</p>
               </div>
             </div>
           ))}
         </div>
       </ScrollArea>
 
-      {sendEnabled &&
+      {sendEnabled && !acow.round.guessers.some(p => p === acow.player.username) &&
           <form onSubmit={handleSendMessage} className="p-4 border-t border-gray-200">
               <div className="flex gap-2">
                   <Input

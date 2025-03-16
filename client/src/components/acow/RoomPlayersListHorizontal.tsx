@@ -15,23 +15,17 @@ const RoomPlayersListHorizontal = () => {
       </CardHeader>
       <CardContent>
         <ScrollArea className="h-48">
+          <li className="flex items-center p-2 rounded-md bg-slate-100 dark:bg-slate-800">
+            <User className="mr-2 h-5 w-5 text-slate-500"/>
+            <span className="font-medium">{acow.player.username}</span>
+          </li>
           <ul className="space-y-2">
-            {acow.host !== "0" &&
-                <li className="flex items-center p-2 rounded-md bg-slate-100 dark:bg-slate-800">
-                    <User className="mr-2 h-5 w-5 text-slate-500"/>
-                    <span className="font-medium">{acow.host}</span>
-                </li>
-            }
             {acow.peers.map((player: Player, index: number) => (
               <li key={index} className="flex items-center p-2 rounded-md bg-slate-100 dark:bg-slate-800">
                 <User className="mr-2 h-5 w-5 text-slate-500"/>
                 <span className="font-medium">{player.username}</span>
               </li>
             ))}
-            <li className="flex items-center p-2 rounded-md bg-slate-100 dark:bg-slate-800">
-              <User className="mr-2 h-5 w-5 text-slate-500" />
-              <span className="font-medium">{acow.player.username}</span>
-            </li>
           </ul>
         </ScrollArea>
       </CardContent>

@@ -27,6 +27,7 @@ export default function getRoomInfos(req: Request, res: Response) {
         playersUsername.push(player.username);
       }
     })
+    playersUsername.push(room.host.username);
     res.json({hostPeerId: room.host.peerId, playersUsername, gameStarted: room.gameStarted, turnsOrder: room.turnsOrder});
     return;
   } else {

@@ -7,15 +7,18 @@ interface ACOWState {
   roomId: string | null;
   // host player username ("0" if current player is hosting)
   host: string | null;
+  //isHosting: boolean;
   hostConnection: Connection;
   peers: Player[];
   gameStarted: boolean;
   turnsOrder: string[];
+  // index in turnsOrder array
   turn: number;
-  pickedWord: string | null;
+  round: Round;
 }
 
 interface Player {
+  // non-host players do not know the peerId of other players
   peerId: string | null;
   username: string | null;
   points: number;
@@ -31,14 +34,23 @@ interface Round {
   // round number
   number: number;
   // timestamp of end of round
-  end: string;
+  end: string | null;
   // username of player drawing
-  drafter: string;
+  drafter: string | null;
   // word to guess
-  word: string;
+  word: string | null;
   // username of players who guessed the word
   // ordered in guessing order
   guessers: string[];
+  messages: ChatMessage[];
+}
+
+interface ChatMessage {
+  id: string;
+  sender: string;
+  text?: string;
+  // true if the message sent was the correct word
+  guessed?: boolean;
 }
 
 interface SetGameCreatedPayload {
@@ -55,6 +67,11 @@ interface UpdateRoomInfosPayload {
   turnsOrder: string[];
 }
 
+interface SetStartRoundDataPayload {
+  word: string;
+  endTimestamp: string;
+}
+
 interface AddPeerConnectionPayload {
   connection: DataConnection;
   remotePeerId: string;
@@ -67,13 +84,14 @@ const initialState: ACOWState = {
   peer: null,
   player: { peerId: null, username: null, points: 0, connection: {tx: null, rx: null} },
   host: null,
+  //isHosting: false,
   hostConnection: {tx: null, rx: null},
   roomId: null,
   peers: [],
   gameStarted: false,
   turn: 0,
   turnsOrder: [],
-  pickedWord: null,
+  round: { number: -1, end: null, drafter: null, word: null, guessers: [], messages: [] },
 };
 
 const acowSlice = createSlice({
@@ -178,13 +196,39 @@ const acowSlice = createSlice({
         return {payload, meta: { noEmit }}
       }
     },
-    setPickedWord: {
+    setStartRoundData: {
+      reducer(state, action: PayloadAction<SetStartRoundDataPayload>) {
+        if (action.payload) {
+
+          state.round.end = action.payload.endTimestamp;
+          state.round.word = action.payload.word;
+        }
+      },
+      prepare(payload: SetStartRoundDataPayload, noEmit: boolean = true) {
+        return {payload, meta: { noEmit }}
+      }
+    },
+    addGuesser: {
       reducer(state, action: PayloadAction<string>) {
         if (action.payload) {
-          state.pickedWord = action.payload
+          state.round.guessers.push(action.payload);
         }
       },
       prepare(payload: string, noEmit: boolean = true) {
+        return {payload, meta: { noEmit }}
+      }
+    },
+    addChatMessage: {
+      reducer(state, action: PayloadAction<ChatMessage>) {
+        if (action.payload) {
+          if (action.payload.guessed) {
+            state.round.messages.push({...action.payload, text: "GUESSED THE WORD!"});
+          } else {
+            state.round.messages.push(action.payload);
+          }
+        }
+      },
+      prepare(payload: ChatMessage, noEmit: boolean = true) {
         return {payload, meta: { noEmit }}
       }
     }
@@ -200,7 +244,9 @@ export const {
   setGameStarted,
   addPeerConnection,
   addPeer,
-  setPickedWord,
+  setStartRoundData,
+  addGuesser,
+  addChatMessage,
 } = acowSlice.actions;
 
 export default acowSlice.reducer;

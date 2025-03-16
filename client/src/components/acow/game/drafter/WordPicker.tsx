@@ -3,7 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {useDispatch, useSelector} from "react-redux";
 import {AppDispatch, RootState} from "@/logic/store/store.ts";
-import {setPickedWord} from "@/logic/store/acowSlice.ts";
+import {setStartRoundData} from "@/logic/store/acowSlice.ts";
 
 const WordPicker = () => {
   const [words, setWords] = useState([]);
@@ -28,7 +28,6 @@ const WordPicker = () => {
       })
         .then((res) => res.json())
         .then((data) => {
-          console.log("aaaaaa", data)
           if (data.words) {
             setWords(data.words);
           }
@@ -39,7 +38,6 @@ const WordPicker = () => {
           setLoading(false);
         });
 
-      console.log("words", words);
       setLoading(false);
     }
   }, [peerId, roomId, words]);
@@ -75,7 +73,11 @@ const WordPicker = () => {
             <Button
               key={word}
               className="text-lg px-6 py-4 relative"
-              onClick={() => dispatch(setPickedWord(word))}
+              onClick={() => {
+                const date = new Date();
+                date.setMinutes(date.getMinutes() + 2);
+                dispatch(setStartRoundData({word, endTimestamp: date.toISOString()}))
+              }}
             >
               {word}
             </Button>
