@@ -63,53 +63,20 @@ cd ../server
 pnpm run start
 ```
 
-### rights
-- desktop users are admins
-- mobile users are normal users
+### acow (Ayoub Corentin Oussama Wail)
+- one drafter who is picking a word and drawing it
+- one or multiple guessers who a trying to get the picked word
+- vocal chat (mostly working)
 
-*note: do not forget to `ctrl + shift + r` after switching between mobile and desktop in the browser*
+### features
+- create game (get room id)
+- join game (enter room id)
+- view players in the same room
+- sync chat messages (invalid guess or valid guess) using webrtc
+- sync canvas state using webrtc
 
-### admins can
-- add/edit/delete events
-- set current event
-- access list of all events
-- access questions and navigate through them with gestures
-- delete questions
-
-### normal users can
-- ask question (possibly as an anonymous user)
-- upvote/downvote questions
-- edit question
-- navigate through questions (with gestures)
-
-### gestures 
-- `<` navigate to previous question
-- `>` navigate to next question
-- `o` delete questions (only admins can)
-
-### admin routes (if normal user try to access admin routes they are redirected to the current event)
-- `/admin/events`
-- `/admin/event/<event_id>`
-
-### user routes
-- `/event/<event_id>`
-- `/event/<event_id>/question/<question_id>`
-
-### page header
-- go to all events (only for admins)
-- go to current event
-- fullscreen
-- dropdown menu when small screen
-
-events and questions can be added by admins and users respectively 
-when clicking the `+` button on the bottom right of the screen in
-the dedicated pages
-
-### notes
-- questions and events where generated with a chatbot and are available
-as mock data in `mock-events.ts`. They follow the schema of the questions
-given in the TP subject
-- websockets are working in prod and successfully communicate state changes
-to clients
-- you can click on the title of the events/questions to navigate to them
-
+### peer connections and webrtc
+- the player who is creating the game is called the host
+- the host has a peer connection (rx: receiver, tx: transmitter) to each player in the game
+- the host receives messages from players and forwards them (if needed) to other players
+- the players only have a connection to the host (rx and tx)
