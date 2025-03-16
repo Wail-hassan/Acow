@@ -65,8 +65,8 @@ pnpm run start
 
 ### acow (Ayoub Corentin Oussama Wail)
 - one drafter who is picking a word and drawing it
-- one or multiple guessers who a trying to get the picked word
-- vocal chat (mostly working)
+- one or multiple guessers who a trying to guess the picked word
+- vocal chat (mostly working -> no time to fix bugs sometimes happening)
 
 ### features
 - create game (get room id)
