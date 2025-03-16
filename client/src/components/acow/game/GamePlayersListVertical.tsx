@@ -29,11 +29,11 @@ const GamePlayersListVertical = () => {
   }, [acow.peers, acow.player, acow.turnsOrder, acow.turn])
 
   return (
-    <div className="w-64 bg-white border-r border-gray-200">
+    <div className="w-64 m-6 h-[calc(100svh-3rem)] bg-lightblue opacity-75 border-r border-gray-200 rounded-lg">
       <div className="p-4 border-b border-gray-200">
         <h2 className="font-semibold text-lg">Players</h2>
       </div>
-      <ScrollArea className="h-full">
+      <ScrollArea>
         <div className="p-4 space-y-3">
           {playerList.map((player: PlayerWithPoints) => (
             <div key={player.username} className="flex items-center justify-between">

@@ -65,12 +65,13 @@ const WordPicker = () => {
   }
 
   return (
-    <Card className="w-full max-w-md mx-auto">
+    <Card className="w-full max-w-md mx-autom-6 bg-lightblue border-r border-gray-200 rounded-lg">
       <CardContent className="pt-6">
         <h2 className="text-xl font-bold text-center mb-6">Choose a word</h2>
         <div className="flex justify-center items-center gap-4 flex-wrap">
           {words.map((word) => (
             <Button
+              variant="join"
               key={word}
               className="text-lg px-6 py-4 relative"
               onClick={() => {

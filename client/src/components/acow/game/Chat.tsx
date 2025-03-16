@@ -47,7 +47,7 @@ const Chat: React.FC<ChatProps> = ({sendEnabled}) => {
   };
 
   return (
-    <div className="flex flex-col h-screen border-l border-gray-200 w-80 bg-white">
+    <div className="flex flex-col h-[calc(100svh-3rem)] border-l w-64 m-6 bg-lightblue opacity-75 border-r border-gray-200 rounded-lg">
       <div className="p-4 border-b border-gray-200">
         <h2 className="font-semibold text-lg">Team Chat</h2>
       </div>

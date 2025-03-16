@@ -180,7 +180,7 @@ const Canvas = () => {
   };
 
   return (
-    <div className="flex flex-col space-y-4 w-full max-w-4xl">
+    <div className="flex flex-col space-y-4 w-full max-w-4xl h-[calc(100svh-4rem)] border-r border-gray-200 rounded-lg">
       <Card>
         <CardContent>
           <div className="border border-gray-300 rounded-lg overflow-hidden">

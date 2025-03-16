@@ -45,7 +45,9 @@ const Drafter = () => {
             </div>
             <Canvas/>
           </>
-        ) : <WordPicker/>
+        ) : <div className={"flex flex-col justify-center items-center h-64"}>
+              <WordPicker/>
+            </div>
       }
 
     </>

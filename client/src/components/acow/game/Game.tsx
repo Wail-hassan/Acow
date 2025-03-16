@@ -211,7 +211,7 @@ const Game = () => {
 
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-vh">
       <GamePlayersListVertical/>
 
       {/* Middle section - Canvas */}
