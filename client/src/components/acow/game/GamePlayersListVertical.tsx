@@ -40,11 +40,8 @@ const GamePlayersListVertical = () => {
             {playerList.map((player: PlayerWithPoints) => (
                 <div key={player.username} className="flex items-center justify-between">
                   <div className="flex items-center">
-                    {acow.turnsOrder[acow.turn] === player.username ? (
-                      <FaPaintBrush className="mr-2 text-green-500"/>
-                    ) : (
-                      <FaPaintBrush className="mr-2 text-blue-500"/>
-                    )}
+                    {acow.turnsOrder[acow.turn] === player.username &&
+                        <FaPaintBrush className="mr-2 text-blue-500"/>}
                     <Avatar className="md:self-start self-center">
                       <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${player.username}`}/>
                       <AvatarFallback>
