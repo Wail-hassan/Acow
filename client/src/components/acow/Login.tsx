@@ -23,7 +23,7 @@ const Login = () => {
   const dispatch = useDispatch<AppDispatch>();
 
   const sendJoinRoomRequest = (username: string, roomId: string) => {
-    fetch('/acow/api/room/join', {
+    fetch(IS_PROD ? '/acow/api/room/join' : '/api/room/join', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

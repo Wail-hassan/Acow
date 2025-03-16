@@ -7,6 +7,7 @@ import StartGameBtn from "@/components/acow/StartGameBtn.tsx";
 import {useNavigate} from "react-router-dom";
 import ShareButton from "@/components/acow/ShareButton.tsx";
 import VoiceChat from "@/components/acow/game/VoiceChat.tsx";
+import {IS_PROD} from "@/env.ts";
 
 const RoomPage = () => {
   const acow = useSelector((state: RootState) => state.acow);
@@ -26,7 +27,7 @@ const RoomPage = () => {
   }, [acow.host, acow.peer, acow.player.peerId, dispatch]);
 
   const getRoomInfos = useCallback((roomId: string, peerId: string) => {
-    fetch('/acow/api/room/get-infos', {
+    fetch(IS_PROD ? '/acow/api/room/get-infos' : '/api/room/get-infos', {
       method: "POST",
       headers: {
         'Content-Type': 'application/json',
