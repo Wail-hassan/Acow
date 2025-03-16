@@ -1,28 +1,42 @@
 import React, {useState, useRef, useEffect, useCallback} from 'react';
 import { Button } from '@/components/ui/button.tsx';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from '@/components/ui/card.tsx';
+import { Card, CardContent, CardFooter } from '@/components/ui/card.tsx';
 import { Slider } from '@/components/ui/slider.tsx';
 import {Trash2} from "lucide-react";
+import {useSelector} from "react-redux";
+import {RootState} from "@/logic/store/store.ts";
+import {CanvasMsg, RoundMessage} from "@/logic/game/peerMessage.ts";
 
-interface StrokePoint {
-  type: 'stroke';
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  color: string;
-  size: number;
-}
+type StrokePoint = CanvasMsg
 
 type DrawHistory = StrokePoint[];
 
 const Canvas = () => {
+  const acow = useSelector((state: RootState) => state.acow);
+
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState<boolean>(false);
   const [drawHistory, setDrawHistory] = useState<DrawHistory>([]);
   const [currentStep, setCurrentStep] = useState<number>(-1);
   const [brushColor, setBrushColor] = useState<string>('#000000');
   const [brushSize, setBrushSize] = useState<number[]>([5]);
+
+  const [newCanvasMsg, setNewCanvasMsg] = useState<StrokePoint | null>(null);
+
+  useEffect(() => {
+    if (newCanvasMsg) {
+      const canvasMsg: RoundMessage = {sender: acow.player.username!, type: "canvas", content: {...newCanvasMsg}};
+      if (acow.host === "0") {
+        // host is drafter -> send to peer directly
+        acow.peers.forEach(p => {
+          p.connection.tx?.send(canvasMsg);
+        });
+      } else {
+        // non-host player is drafter -> send to host who will forward state to peers
+        acow.hostConnection.tx?.send(canvasMsg);
+      }
+    }
+  }, [acow.host, acow.hostConnection.tx, acow.peers, acow.player.username, newCanvasMsg]);
 
   // Redraw the canvas based on history
   const redrawCanvas = useCallback((upToStep: number = currentStep): void => {
@@ -38,17 +52,17 @@ const Canvas = () => {
 
     // Redraw steps up to the current step
     for (let i = 0; i <= upToStep; i++) {
-      const { type, x0, y0, x1, y1, color, size } = drawHistory[i];
+      const strokePoint: StrokePoint = drawHistory[i];
+      setNewCanvasMsg(strokePoint)
 
-      if (type === 'stroke') {
-        ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x1, y1);
-        ctx.strokeStyle = color;
-        ctx.lineWidth = size;
-        ctx.lineCap = 'round';
-        ctx.stroke();
-      }
+      const { x0, y0, x1, y1, color, size } = strokePoint;
+      ctx.beginPath();
+      ctx.moveTo(x0, y0);
+      ctx.lineTo(x1, y1);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = size;
+      ctx.lineCap = 'round';
+      ctx.stroke();
     }
   }, [currentStep, drawHistory]);
 
@@ -81,7 +95,6 @@ const Canvas = () => {
     setIsDrawing(true);
 
     const newPoint: StrokePoint = {
-      type: 'stroke',
       x0: x,
       y0: y,
       x1: x,
@@ -99,6 +112,7 @@ const Canvas = () => {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    setNewCanvasMsg({ x0: x, y0: y, x1: x, y1: y, color: brushColor, size: brushSize[0] });
     ctx.beginPath();
     ctx.moveTo(x, y);
     ctx.lineTo(x, y);
@@ -122,7 +136,6 @@ const Canvas = () => {
     if (!prevPoint) return;
 
     const newPoint: StrokePoint = {
-      type: 'stroke',
       x0: prevPoint.x1,
       y0: prevPoint.y1,
       x1: x,
@@ -231,18 +244,21 @@ const Canvas = () => {
         </CardFooter>
       </Card>
 
-      <Card>
-        <CardHeader>
+      {/*
+        <Card>
+          <CardHeader>
           <CardTitle>Serialized Data</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="max-h-48 overflow-auto p-4 bg-gray-100 rounded-md">
-            <pre className="text-xs whitespace-pre-wrap">
-              {JSON.stringify(drawHistory, null, 2)}
-            </pre>
-          </div>
-        </CardContent>
-      </Card>
+          </CardHeader>
+          <CardContent>
+            <div className="max-h-48 overflow-auto p-4 bg-gray-100 rounded-md">
+              <pre className="text-xs whitespace-pre-wrap">
+                {JSON.stringify(drawHistory, null, 2)}
+              </pre>
+            </div>
+          </CardContent>
+        </Card>
+      */}
+
     </div>
   );
 }
