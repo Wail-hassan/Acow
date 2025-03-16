@@ -11,7 +11,7 @@ interface CreateRoomRequest {
 export default function createRoom(req: Request, res: Response) {
   const {username, peerId}: CreateRoomRequest = req.body;
   if (!username || !peerId || !isValidUsernameFmt(username)) {
-    res.status(400);
+    res.status(400).json({ error: "Username must be between 3 and 10 characters" });
     return;
   }
 
