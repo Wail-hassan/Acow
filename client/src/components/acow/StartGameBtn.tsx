@@ -14,7 +14,7 @@ const StartGameBtn = () => {
       return;
     }
 
-    fetch('/acow/api/game/start', {
+    fetch('/acow/game/start', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',

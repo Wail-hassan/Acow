@@ -7,7 +7,7 @@ import Drafter from "@/components/acow/game/drafter/Drafter.tsx";
 import {CanvasMsg, ChatMsg, GuessedMsg, RoundMessage, WordMsg} from "@/logic/game/peerMessage.ts";
 import {addChatMessage, addGuesser, setStartRoundData} from "@/logic/store/acowSlice.ts";
 import GamePlayersListVertical from "@/components/acow/game/GamePlayersListVertical.tsx";
-import VoiceChat from "@/components/acow/game/Vocal.tsx";
+import VoiceChat from "@/components/acow/game/VoiceChat.tsx";
 
 const Game = () => {
   const acow = useSelector((state: RootState) => state.acow);
@@ -224,7 +224,7 @@ const Game = () => {
   return (
     <div className="flex h-vh">
       <GamePlayersListVertical/>
-      <VoiceChat />
+      <VoiceChat/>
       <div className="flex-1 flex flex-col">
         {listenersReady &&
           (isPlayerTurn ? <Drafter/> : <Guesser canvasPoints={canvasPoints} setCanvasPoints={setCanvasPoints}/>)
