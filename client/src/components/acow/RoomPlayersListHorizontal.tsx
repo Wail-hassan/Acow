@@ -11,7 +11,7 @@ const RoomPlayersListHorizontal = () => {
   return (
     <Card className="mb-4 w-full max-w-md mx-auto">
       <CardHeader>
-        <CardTitle className="text-center">Room {acow.roomId ? acow.roomId : null}</CardTitle>
+        <CardTitle className="text-center">Room</CardTitle>
       </CardHeader>
       <CardContent>
         <ScrollArea className="h-48">
