@@ -30,12 +30,17 @@ const Login = () => {
       },
       body: JSON.stringify({ username, roomId, peerId: acow.player.peerId }),
     }).then(res => res.json())
-      .then(json => {
-      if (json.host) {
-        dispatch(setGameJoined({ username, roomId, host: json.host}));
-        navigate('/room');
-      }
-    }).catch(err => console.error(err));
+        .then(json => {
+          if (json.error) {
+            alert('Failed to join room: ' + json.error);
+          } else if (json.host) {
+            dispatch(setGameJoined({ username, roomId, host: json.host }));
+            navigate('/room');
+          }
+        }).catch(err => {
+      alert('Failed to join room: ' + err.message);
+      console.error(err);
+    });
   }
 
   const handleJoinRoom = (e: FormEvent<HTMLFormElement>): void => {
@@ -50,7 +55,7 @@ const Login = () => {
       return;
     }
 
-    //todo cch: error if no peer id
+
     if (!acow.player.peerId) {
       alert("couldn't get peer id")
       return;
@@ -68,12 +73,17 @@ const Login = () => {
       },
       body: JSON.stringify({ username, peerId: acow.player.peerId }),
     }).then(res => res.json())
-      .then(json => {
-        if (json.roomId) {
-          dispatch(setGameCreated({ username, roomId: json.roomId }));
-          navigate('/room');
-        }
-      }).catch(err => console.error(err));
+        .then(json => {
+          if (json.error) {
+            alert('Failed to create room: ' + json.error);
+          } else if (json.roomId) {
+            dispatch(setGameCreated({ username, roomId: json.roomId }));
+            navigate('/room');
+          }
+        }).catch(err => {
+      alert('Failed to create room: ' + err.message);
+      console.error(err);
+    });
   }
 
   const handleCreateRoom = (e: FormEvent<HTMLFormElement>): void => {

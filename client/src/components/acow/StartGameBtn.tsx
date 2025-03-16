@@ -29,7 +29,9 @@ const StartGameBtn = () => {
         return res.json();
       })
       .then(json => {
-        if (json.roomId) {
+        if (json.error) {
+          console.error('Error starting game:', json.error);
+        } else if (json.roomId) {
           dispatch(setGameStarted(true));
         }
       })
