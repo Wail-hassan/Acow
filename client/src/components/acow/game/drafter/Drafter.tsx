@@ -4,6 +4,7 @@ import {RootState} from "@/logic/store/store.ts";
 import WordPicker from "@/components/acow/game/drafter/WordPicker.tsx";
 import {useEffect, useState} from "react";
 import {RoundMessage} from "@/logic/game/peerMessage.ts";
+import GameHeader from "@/components/acow/game/GameHeader.tsx";
 
 
 const Drafter = () => {
@@ -40,9 +41,7 @@ const Drafter = () => {
       {
         acow.round.word ? (
           <>
-            <div className="p-3 border-b border-gray-200">
-              <h2 className="font-semibold text-lg">Draw: {acow.round.word}</h2>
-            </div>
+            <GameHeader word={acow.round.word} isDrafter={true}/>
             <Canvas/>
           </>
         ) : <div className={"flex flex-col justify-center items-center h-64"}>
