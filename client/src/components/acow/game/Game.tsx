@@ -32,8 +32,7 @@ const Game = () => {
   }, [acow.turn, acow.turnsOrder])
 
   const broadcastToGuessers = useCallback((msg: RoundMessage) => {
-    //todo first aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
-    if (isDrafter(msg.sender)) {
+    if (isDrafter(msg.sender) || msg.guessersOnly) {
       acow.peers.forEach(guesser => {
         if (!isDrafter(guesser.username!)) {
           guesser.connection.tx!.send(msg);
@@ -94,18 +93,15 @@ const Game = () => {
       }
       case "chat": {
         const chatMsg: ChatMsg = msg.content as ChatMsg;
-        console.log("aaaaaaa", data)
         //if (isDrafter(msg.sender)) {
         //todo: check sender is drafter player
         if (msg.guessersOnly) {
-          console.log("bbbbbbbbbbbb", data)
           // invalid guess returned from drafter -> broadcast chat message to guessers
           broadcastToGuessers(msg);
           dispatch(addChatMessage({id: chatMsg.id, sender: msg.sender, text: chatMsg.text}))
           break;
         }
         if (msg.drafterOnly) {
-          console.log("ccccc", data)
           // guess from guessers
           if (isDrafter(acow.player.username!)) {
             // host is drafter
@@ -169,6 +165,7 @@ const Game = () => {
               content: {id: chatMsg.id, guesser: msg.sender}
             });
           } else {
+            console.log("xxxxx", chatMsg.text);
             dispatch(addChatMessage({id: chatMsg.id, sender: msg.sender, text: chatMsg.text}));
             acow.hostConnection.tx?.send({sender: msg.sender, type: "chat", guessersOnly: true, content: chatMsg});
           }
