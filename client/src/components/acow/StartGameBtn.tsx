@@ -24,6 +24,12 @@ const StartGameBtn = () => {
       body: JSON.stringify({ roomId: acow.roomId, peerId: acow.player.peerId }),
     })
       .then(res => {
+         if (res.status === 403) {
+            return res.json().then(json => {
+              alert(`Error: ${json.error}`);
+              throw new Error(`HTTP error! status: ${res.status}`);
+            });
+          }
         if (!res.ok) {
           throw new Error(`HTTP error! status: ${res.status}`);
         }
