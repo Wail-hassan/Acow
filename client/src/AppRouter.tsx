@@ -25,9 +25,9 @@ const AppRouter = () => {
       dispatch(setPeer(new Peer({
         //todo: cch
         //host: window.location.hostname,
-        host: 'localhost',
-        port: 9000,
-        path: '/peerjs',
+        host: IS_PROD ? '192.168.74.155' : 'localhost',
+        port: IS_PROD ? 80 : 9000,
+        path: IS_PROD ? '/acow/peerjs/peerjs' : '/peerjs',
       })));
     }
 
