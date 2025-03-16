@@ -83,8 +83,10 @@ const RoomPage = () => {
   }, [acow.gameStarted, acow.player.peerId, acow.roomId, getRoomInfos, navigate]);
 
   return (
-    <div>
-      <h1>room</h1>
+    <div className="flex flex-col items-center justify-center min-h-screen space-y-4">
+      <h1 className="text-4xl text-white text-center mt-4">
+        room
+      </h1>
       <RoomPlayersListHorizontal/>
       <div className="flex justify-center items-center gap-4 p-4">
         {acow.host === "0" && <StartGameBtn/>}

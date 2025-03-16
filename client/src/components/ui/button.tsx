@@ -18,6 +18,10 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
+        join: "cursor-pointer transition-all bg-blue-500 text-white px-6 py-2 rounded-lg\n" +
+          "border-blue-600\n" +
+          "border-b-[4px] hover:brightness-110 hover:-translate-y-[1px] hover:border-b-[6px]\n" +
+          "active:border-b-[2px] active:brightness-90 active:translate-y-[2px]",
       },
       size: {
         default: "h-10 px-4 py-2",

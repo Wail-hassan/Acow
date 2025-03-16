@@ -37,7 +37,7 @@ const StartGameBtn = () => {
   }, [acow.roomId, acow.player.peerId, dispatch]);
 
   return (
-    <Button onClick={handleStartGame}>Start Game</Button>
+    <Button onClick={handleStartGame} variant="join">Start Game</Button>
   );
 };
 

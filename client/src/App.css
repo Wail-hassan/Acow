@@ -1,8 +1,10 @@
 #root {
-  max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem;
+  height: 100vh;
+  padding: 0;
   text-align: center;
+  opacity: 1;
+  background: linear-gradient(135deg, #b7d1f855 25%, transparent 25%) -25px 0/ 50px 50px, linear-gradient(225deg, #b7d1f8 25%, transparent 25%) -25px 0/ 50px 50px, linear-gradient(315deg, #b7d1f855 25%, transparent 25%) 0px 0/ 50px 50px, linear-gradient(45deg, #b7d1f8 25%, #5685ff 25%) 0 0/ 50px 50px;
 }
 
 .logo {
@@ -11,6 +13,7 @@
   will-change: filter;
   transition: filter 300ms;
 }
+
 .logo:hover {
   filter: drop-shadow(0 0 2em #646cffaa);
 }

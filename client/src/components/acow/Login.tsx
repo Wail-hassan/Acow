@@ -8,6 +8,7 @@ import {AppDispatch, RootState} from "@/logic/store/store.ts";
 import { setGameCreated, setGameJoined } from "@/logic/store/acowSlice.ts";
 import {useDispatch, useSelector} from "react-redux";
 import { useNavigate } from 'react-router-dom';
+import acowImg from '@/assets/acow.png'
 
 type TabValue = 'join' | 'create';
 
@@ -93,10 +94,12 @@ const Login = () => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-100">
-      <Card className="w-full max-w-md">
+    <div className="flex items-center justify-center min-h-screen">
+      <Card className="w-full max-w-md ">
         <CardHeader>
-          <CardTitle className="text-2xl text-center">Drawing Room</CardTitle>
+          <CardTitle className="flex items-center justify-center">
+            <img src={acowImg} alt="Logo" className="w-12 h-12"/>ACOW
+          </CardTitle>
           <CardDescription className="text-center">Join an existing room or create a new one</CardDescription>
         </CardHeader>
         <CardContent>
@@ -129,7 +132,7 @@ const Login = () => {
                       required
                     />
                   </div>
-                  <Button type="submit" className="w-full">Join Room</Button>
+                  <Button type="submit" variant="join" className="w-fit-">Join Room</Button>
                 </div>
               </form>
             </TabsContent>
@@ -147,7 +150,7 @@ const Login = () => {
                       required
                     />
                   </div>
-                  <Button type="submit" className="w-full">Create New Room</Button>
+                  <Button type="submit" variant="join" className="w-fit">Create New Room</Button>
                 </div>
               </form>
             </TabsContent>
