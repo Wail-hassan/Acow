@@ -1,3 +1,12 @@
+# TIW8 Projet ACOW
+
+## Authors
+- BENAZIZ Oussama p2007990
+- ELFILALI Ayoub p1811588
+- HASSAN-BABIKER Wail p1802896
+- CHAMBAS Corentin p2004753
+
+## Project Git
 clone the project with http:
 ```sh
 git clone https://forge.univ-lyon1.fr/p2004753/acow.git
@@ -10,6 +19,18 @@ git clone git@forge.univ-lyon1.fr:p2004753/acow.git
 
 deployment url: http://192.168.74.155/acow/
 
+### Browser Configuration for Voice Chat
+It is recommended to use Chrome browser to test this project. For the voice chat functionality to work properly, you need to:
+
+- Open Chrome and navigate to chrome://flags/
+- Search for Insecure origins treated as secure
+- Enable this flag
+- Add http://192.168.74.155 to the text field
+- Restart Chrome for changes to take effect
+
+This configuration is required to allow access to the microphone on the insecure HTTP connection.
+
+### Project Setup
 used package manager : pnpm
 ```sh
 # install pnpm globally
